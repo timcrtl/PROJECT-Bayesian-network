@@ -7,11 +7,12 @@ from pathlib import Path
 from random import Random
 
 # CPT.md : chaque couple suit l’ordre (sous-extrusion absente, présente).
-# E = Sous extrusion présente ou absente
-# M = Masse trop faible 
-# T = Paroie trop mince
-# D = Détail trop aux mauvaises dimensions
-# F = Fléchissement excéssif
+# S = Sous-extrusion présente ou absente (défaut à estimer)
+# E = Espaces visibles entre les lignes
+# M = Masse trop faible
+# T = Paroi trop mince
+# D = Détail trop étroit
+# F = Fléchissement excessif
 P_SOUS_EXTRUSION = 0.08
 P_INDICE = {
     "E": (0.08, 0.75), # P(E∣S=0) = 0.08, P(E∣S=1) = 0.75 
