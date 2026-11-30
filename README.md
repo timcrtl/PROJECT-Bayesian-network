@@ -39,8 +39,10 @@ Le [graphe](docs/pilotage/GRAPH.md) et les
 5. **Évaluation et décision** : mesurer la qualité des probabilités prédites
    sur une population indépendante et fixer les seuils de décision.
 
-État actuel : les étapes 1 et 3 sont implémentées. Les étapes 2, 4 et 5 sont à
-réaliser. Les seuils de décision ne sont pas encore fixés.
+État actuel : les étapes 1 et 3 sont implémentées. L’inférence exacte est
+vérifiée par des tests : elle concorde avec une énumération complète de la loi
+jointe sur les 243 combinaisons d’indices observés ou inconnus. Les étapes 2,
+4 et 5 sont à réaliser. Les seuils de décision ne sont pas encore fixés.
 
 ### Utilisation
 
@@ -49,6 +51,9 @@ Le projet utilise [uv](https://docs.astral.sh/uv/) et Python 3.14.
 ```bash
 # Exemples d’inférence exacte
 uv run python -m prb.inference
+
+# Lancer les tests
+uv run pytest
 
 # Générer 1 000 pièces dont chaque indice est masqué avec une probabilité de 30 %
 uv run python -m prb.piece_generator population --taille 1000 --graine 42 --taux-manquants 0.3
@@ -63,6 +68,7 @@ indices) et `observations.csv` (indices seulement, valeurs manquantes vides).
 | --- | --- |
 | `src/prb/piece_generator.py` | Réseau générateur de la population fictive |
 | `src/prb/inference.py` | Inférence exacte de la probabilité de sous-extrusion |
+| `tests/` | Tests de l’inférence exacte (`uv run pytest`) |
 | `population_3d/` | Exemple de population générée |
 | `docs/pilotage/` | Graphe, tables de probabilités et planning |
 | `src/prb/__init__.py`, `10v.py`, `joint_distribution.py` | Exercices antérieurs sur un exemple en maternité, conservés pour mémoire |
