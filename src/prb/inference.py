@@ -56,4 +56,6 @@ if __name__ == "__main__":
     observations = {"E": 1, "M": 1}
     p_s_sachant_observations = probabilite_sous_extrusion(observations)
     print(f"P(S=1 | E=1, M=1) = {p_s_sachant_observations:.2%}")
+
+    print(f"P(S=1) = {P_SOUS_EXTRUSION:.2%}")
     
