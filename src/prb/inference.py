@@ -1,3 +1,5 @@
+from itertools import product
+
 from .piece_generator import P_INDICE, P_SOUS_EXTRUSION_A_PRIORI
 
 def p_sous_extrusion_sachant(
@@ -39,6 +41,29 @@ def p_sous_extrusion_sachant(
         raise ValueError("Observations impossibles avec ces tables : P(observations) = 0")
     p_s_et_observations /= p_observations
     return p_s_et_observations
+
+def probabilite_exacte(requete: dict[str, int], observations: dict[str, int]) -> float:
+    """Calcule P(requete | observations) pour n'importe quelles variables (S compris).
+
+    Exemple : probabilite_exacte({"T": 1}, {"E": 1, "M": 1}) = P(T=1 | E=1, M=1).
+    Méthode : on additionne la loi jointe sur les 2^6 = 64 configurations.
+    """
+    noms = ["S", *P_INDICE]
+    numerateur = denominateur = 0.0
+    for valeurs in product((0, 1), repeat=len(noms)):
+        config = dict(zip(noms, valeurs))
+        if any(config[v] != x for v, x in observations.items()):
+            continue  # incompatible avec ce qu'on sait
+        s = config["S"]
+        p = P_SOUS_EXTRUSION_A_PRIORI if s else 1 - P_SOUS_EXTRUSION_A_PRIORI
+        for nom in P_INDICE:
+            q = P_INDICE[nom][s]
+            p *= q if config[nom] else 1 - q
+        denominateur += p
+        if all(config[v] == x for v, x in requete.items()):
+            numerateur += p
+    return numerateur / denominateur
+
 
 if __name__ == "__main__":
 

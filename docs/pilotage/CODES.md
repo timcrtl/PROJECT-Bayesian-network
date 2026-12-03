@@ -1,7 +1,7 @@
 # Ce que fait chaque programme
 
 Ce document explique simplement le rôle des trois programmes de `src/prb/` :
-`piece_generator.py`, `inference.py` et `gibbs.py`. Il s'adresse à quelqu'un
+`piece_generator.py`, `inference.py` et `gibbs_simplified.py`. Il s'adresse à quelqu'un
 qui découvre les réseaux bayésiens.
 
 ## Vue d'ensemble
@@ -33,9 +33,9 @@ Les trois programmes jouent chacun un rôle différent :
 | --- | --- | --- |
 | `piece_generator.py` | Définit le réseau et fabrique des pièces fictives | Dessiner la carte et simuler des trajets |
 | `inference.py` | Calcule exactement la probabilité du défaut vu les indices | Lire la carte pour répondre à une question |
-| `gibbs.py` | Retrouve cette probabilité en tirant au sort | Une autre façon de lire la carte, qui servira plus tard à la redessiner |
+| `gibbs_simplified.py` | Retrouve cette probabilité en tirant au sort | Une autre façon de lire la carte, qui servira plus tard à la redessiner |
 
-Important : **`inference.py` et `gibbs.py` ne construisent pas le réseau, ils
+Important : **`inference.py` et `gibbs_simplified.py` ne construisent pas le réseau, ils
 s'en servent.** Le réseau est écrit à la main dans `piece_generator.py`.
 
 ## 1. `piece_generator.py` : le réseau et le simulateur
@@ -132,18 +132,23 @@ pourra servir telle quelle avec des tables apprises à partir des données.
 uv run python -m prb.inference
 ```
 
-## 3. `gibbs.py` : retrouver la probabilité en tirant au sort
+## 3. `gibbs_simplified.py` : retrouver la probabilité en tirant au sort
 
 ### Ce qu'il fait aujourd'hui
 
-La fonction `tirer_s` :
+Deux briques sont écrites :
 
-1. demande à `inference.py` la probabilité du défaut pour des indices donnés ;
-2. tire au sort « défaut » ou « pas de défaut » avec cette probabilité.
+- `tirer_s` demande à `inference.py` la probabilité du défaut sachant les
+  cinq indices, puis tire au sort « défaut » ou « pas de défaut » avec cette
+  probabilité ;
+- `tirer_indice` tire un indice inconnu sachant S, avec la probabilité lue
+  dans `P_INDICE`.
 
-Le programme répète ce tirage 100 000 fois pour les indices
-E = 1, M = 1, T = 0, D = 1, F = 0 et compte la proportion de « défaut ». On
-retrouve environ 76 %, comme le calcul exact.
+Vérification : sur 100 000 tirages avec E = 1, M = 1, T = 0, D = 1, F = 0,
+`tirer_s` donne environ 76 %, comme le calcul exact pour ces cinq valeurs.
+Ce test valide la brique, pas la méthode : la boucle de Gibbs, qui alterne
+les deux tirages, devra retrouver P(S = 1 | E = 1, M = 1) ≈ 86,7 % quand
+T, D et F sont inconnus.
 
 À ce stade, c'est donc **une vérification et une première brique** : on
 retombe sur le résultat d'`inference.py` par une autre méthode.
@@ -169,7 +174,7 @@ Comme le générateur connaît les vraies tables, on peut mesurer l'écart et
 vérifier que la méthode fonctionne.
 
 ```bash
-uv run python -m prb.gibbs
+uv run python -m prb.gibbs_simplified
 ```
 
 ## Comment les trois programmes s'enchaînent
@@ -178,7 +183,7 @@ uv run python -m prb.gibbs
 flowchart LR
     G["piece_generator.py<br/>réseau + population fictive"] -->|tables| I["inference.py<br/>P(défaut | indices), exact"]
     G -->|observations.csv| A["Apprentissage des tables<br/>(à faire, avec Gibbs)"]
-    I -->|tirer_s| Gi["gibbs.py<br/>tirage au sort de S"]
+    I -->|tirer_s| Gi["gibbs_simplified.py<br/>tirage au sort de S"]
     Gi --> A
     A -->|tables apprises| I
     I --> Dec["Décision : accepter,<br/>approfondir, écarter<br/>(seuils à fixer)"]

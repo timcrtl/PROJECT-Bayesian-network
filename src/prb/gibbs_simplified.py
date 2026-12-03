@@ -1,5 +1,5 @@
 from random import Random
-from .inference import p_sous_extrusion_sachant
+from .inference import p_sous_extrusion_sachant, probabilite_exacte
 from .piece_generator import P_INDICE
 
 
@@ -12,17 +12,41 @@ def tirer_indice(nom: str, s: int, rng: Random) -> int:
     p = P_INDICE[nom][s]  # P(nom = 1 | S = s), lu dans P_INDICE[nom]
     return int(rng.random() < p)  # 1 si rng.random() < p, sinon 0
 
+
+def gibbs(
+    requete: dict[str, int],
+    observations: dict[str, int],
+    n_iterations: int,
+    burn_in: int,
+    rng: Random,
+) -> float:
+    """Estime P(requete | observations) par échantillonnage de Gibbs.
+
+    requete et observations peuvent porter sur S et sur les indices.
+    Exemple : gibbs({"T": 1}, {"E": 1, "M": 1}, ...) estime P(T=1 | E=1, M=1).
+    """
+    inconnus = [nom for nom in P_INDICE if nom not in observations]  # ex. T, D, F
+    etat = {"S": 0, **{nom: 0 for nom in inconnus}, **observations}  # départ arbitraire
+
+    compteur = 0
+    for t in range(n_iterations):
+        if "S" not in observations:  # 1) S sachant les 5 indices actuels
+            etat["S"] = tirer_s({nom: etat[nom] for nom in P_INDICE}, rng)
+        for nom in inconnus:  # 2) chaque indice inconnu sachant ce S
+            etat[nom] = tirer_indice(nom, etat["S"], rng)
+        if t >= burn_in and all(etat[v] == x for v, x in requete.items()):
+            compteur += 1  # 3) l'état actuel satisfait la requête
+    return compteur / (n_iterations - burn_in)
+
+
 if __name__ == "__main__":
-    rng = Random(42)
-    n = 100_000
-    etat = {"E": 1, "M": 1, "T": 1, "D": 1, "F": 1}
-
-    print("Un tirage de S :", tirer_s(etat, rng))
-    print("Un tirage de T :", tirer_indice("T", 1, rng))
-
-    print(f"Moyenne de tirer_s      : {sum(tirer_s(etat, rng) for _ in range(n)) / n:.2%}   (exact : {p_sous_extrusion_sachant(etat):.2%})")
-    print(f"Moyenne de tirer_indice P(T∣S=1): {sum(tirer_indice('T', 1, rng) for _ in range(n)) / n:.2%}   (attendu : 65 %)")
-    print(f"Moyenne de tirer_indice P(E∣S=1): {sum(tirer_indice('E', 1, rng) for _ in range(n)) / n:.2%}   (attendu : 75 %)")
-    print(f"Moyenne de tirer_indice P(M∣S=1): {sum(tirer_indice('M', 1, rng) for _ in range(n)) / n:.2%}   (attendu : 80 %)")
-    print(f"Moyenne de tirer_indice P(D∣S=1): {sum(tirer_indice('D', 1, rng) for _ in range(n)) / n:.2%}   (attendu : 55 %)")
-    print(f"Moyenne de tirer_indice P(F∣S=1): {sum(tirer_indice('F', 1, rng) for _ in range(n)) / n:.2%}   (attendu : 70 %)")
+    exemples = [
+        ({"S": 1}, {"E": 1, "M": 1}),  # défaut sachant deux indices
+        ({"T": 1}, {"E": 1, "M": 1}),  # un indice non mesuré sachant deux autres
+        ({"F": 1}, {"S": 1}),          # indice sachant le défaut : 70 % (CPT)
+        ({"S": 1, "T": 1}, {"F": 1}),  # probabilité jointe sachant un indice
+    ]
+    for requete, obs in exemples:
+        estimation = gibbs(requete, obs, n_iterations=50000, burn_in=1000, rng=Random(0))
+        exact = probabilite_exacte(requete, obs)
+        print(f"P({requete} | {obs}) : Gibbs {estimation:.2%}   Exact {exact:.2%}")
