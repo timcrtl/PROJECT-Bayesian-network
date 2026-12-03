@@ -45,7 +45,7 @@ s'en servent.** Le réseau est écrit à la main dans `piece_generator.py`.
 Les tables de probabilités sont écrites au début du fichier :
 
 ```python
-P_SOUS_EXTRUSION = 0.08
+P_SOUS_EXTRUSION_A_PRIORI = 0.08
 P_INDICE = {
     "E": (0.08, 0.75),
     "M": (0.10, 0.80),
@@ -53,7 +53,7 @@ P_INDICE = {
 }
 ```
 
-- `P_SOUS_EXTRUSION = 0.08` : 8 % des pièces ont le défaut.
+- `P_SOUS_EXTRUSION_A_PRIORI = 0.08` : 8 % des pièces ont le défaut. C'est la probabilité *a priori*, avant toute observation ; ne pas la confondre avec la fonction `p_sous_extrusion_sachant(observations)`, qui donne la probabilité *a posteriori*, une fois les indices connus.
 - Pour chaque indice, deux nombres : la probabilité de voir l'indice **si la
   pièce est saine**, puis **si elle a le défaut**. Pour E : 8 % des pièces
   saines montrent des espaces, contre 75 % des pièces défectueuses.
@@ -98,7 +98,7 @@ sachant les indices ».
 
 ### Le calcul (règle de Bayes)
 
-La fonction `probabilite_sous_extrusion` procède en trois temps :
+La fonction `p_sous_extrusion_sachant` procède en trois temps :
 
 1. **Point de départ** : deux hypothèses, « défaut » avec un poids de 8 % et
    « pas de défaut » avec un poids de 92 %.

@@ -13,7 +13,7 @@ from random import Random
 # T = Paroi trop mince
 # D = Détail trop étroit
 # F = Fléchissement excessif
-P_SOUS_EXTRUSION = 0.08
+P_SOUS_EXTRUSION_A_PRIORI = 0.08
 P_INDICE = {
     "E": (0.08, 0.75), # P(E∣S=0) = 0.08, P(E∣S=1) = 0.75 
     "M": (0.10, 0.80), # P(M∣S=0) = 0.10, P(M∣S=1) = 0.80
@@ -21,6 +21,12 @@ P_INDICE = {
     "D": (0.15, 0.55), # P(D∣S=0) = 0.15, P(D∣S=1) = 0.55
     "F": (0.12, 0.70), # P(F∣S=0) = 0.12, P(F∣S=1) = 0.70
 }
+#P_INDICE est un dictionnaire qui contient les probabilités conditionnelles de chaque indice (E, M, T, D, F) en fonction de la présence ou de l'absence de sous-extrusion (S). Chaque couple de valeurs dans le dictionnaire suit l'ordre (sous-extrusion absente, présente).
+# P(E∣S=0) = 0.08, P(E∣S=1) = 0.75
+# P(M∣S=0) = 0.10, P(M∣S=1) = 0.80
+# P(T∣S=0) = 0.12, P(T∣S=1) = 0.65
+# P(D∣S=0) = 0.15, P(D∣S=1) = 0.55
+# P(F∣S=0) = 0.12, P(F∣S=1) = 0.70
 
 
 def generate_pieces(
@@ -37,7 +43,7 @@ def generate_pieces(
 
     for index in range(1, size + 1):
         piece_id = f"PIECE-{index:06d}"
-        defect = int(population_rng.random() < P_SOUS_EXTRUSION)
+        defect = int(population_rng.random() < P_SOUS_EXTRUSION_A_PRIORI)
         indicators = [
             int(population_rng.random() < probabilities[defect])
             for probabilities in P_INDICE.values()

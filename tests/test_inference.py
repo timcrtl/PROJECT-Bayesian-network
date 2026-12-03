@@ -4,11 +4,11 @@ from itertools import product
 
 import pytest
 
-from prb.inference import probabilite_sous_extrusion
-from prb.piece_generator import P_INDICE, P_SOUS_EXTRUSION
+from prb.inference import p_sous_extrusion_sachant
+from prb.piece_generator import P_INDICE, P_SOUS_EXTRUSION_A_PRIORI
 
 
-def par_enumeration(observations, p_s=P_SOUS_EXTRUSION, p_indice=P_INDICE):
+def par_enumeration(observations, p_s=P_SOUS_EXTRUSION_A_PRIORI, p_indice=P_INDICE):
     indices = list(p_indice)
     numerateur = denominateur = 0.0
     for s, *valeurs in product((0, 1), repeat=1 + len(indices)):
@@ -34,24 +34,24 @@ def par_enumeration(observations, p_s=P_SOUS_EXTRUSION, p_indice=P_INDICE):
     ],
 )
 def test_references_cpt(observations, attendu):
-    assert probabilite_sous_extrusion(observations) == pytest.approx(attendu, abs=5e-4)
+    assert p_sous_extrusion_sachant(observations) == pytest.approx(attendu, abs=5e-4)
 
 
 def test_sans_observation_donne_la_probabilite_initiale():
-    assert probabilite_sous_extrusion({}) == pytest.approx(P_SOUS_EXTRUSION)
+    assert p_sous_extrusion_sachant({}) == pytest.approx(P_SOUS_EXTRUSION_A_PRIORI)
 
 
 def test_accord_avec_enumeration_sur_toutes_les_observations_possibles():
     # Chaque indice vaut 0, 1 ou est inconnu : 3^5 = 243 cas.
     for etats in product((0, 1, None), repeat=len(P_INDICE)):
         obs = {i: v for i, v in zip(P_INDICE, etats) if v is not None}
-        assert probabilite_sous_extrusion(obs) == pytest.approx(par_enumeration(obs), abs=1e-12)
+        assert p_sous_extrusion_sachant(obs) == pytest.approx(par_enumeration(obs), abs=1e-12)
 
 
 def test_tables_passees_en_parametre():
     tables = {"E": (0.2, 0.6)}
     attendu = 0.5 * 0.6 / (0.5 * 0.6 + 0.5 * 0.2)
-    assert probabilite_sous_extrusion({"E": 1}, p_s=0.5, p_indice=tables) == pytest.approx(attendu)
+    assert p_sous_extrusion_sachant({"E": 1}, p_s=0.5, p_indice=tables) == pytest.approx(attendu)
 
 
 @pytest.mark.parametrize(
@@ -59,9 +59,9 @@ def test_tables_passees_en_parametre():
 )
 def test_entrees_invalides(observations):
     with pytest.raises(ValueError):
-        probabilite_sous_extrusion(observations)
+        p_sous_extrusion_sachant(observations)
 
 
 def test_observations_impossibles_signalees():
     with pytest.raises(ValueError, match="impossibles"):
-        probabilite_sous_extrusion({"E": 1}, p_s=0.5, p_indice={"E": (0.0, 0.0)})
+        p_sous_extrusion_sachant({"E": 1}, p_s=0.5, p_indice={"E": (0.0, 0.0)})

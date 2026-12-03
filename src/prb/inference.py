@@ -1,8 +1,8 @@
-from .piece_generator import P_INDICE, P_SOUS_EXTRUSION
+from .piece_generator import P_INDICE, P_SOUS_EXTRUSION_A_PRIORI
 
-def probabilite_sous_extrusion(
+def p_sous_extrusion_sachant(
     observations: dict[str, int],
-    p_s: float = P_SOUS_EXTRUSION,
+    p_s: float = P_SOUS_EXTRUSION_A_PRIORI,
     p_indice: dict[str, tuple[float, float]] = P_INDICE,
 ) -> float:
     """Calcule P(S=1 | observations) par la règle de Bayes.
@@ -42,20 +42,20 @@ def probabilite_sous_extrusion(
 
 if __name__ == "__main__":
 
-    print(f"P(S=1) = {P_SOUS_EXTRUSION:.2%}")
-    print(f"P(S=0) = {1 - P_SOUS_EXTRUSION:.2%}")
+    print(f"P(S=1) = {P_SOUS_EXTRUSION_A_PRIORI:.2%}")
+    print(f"P(S=0) = {1 - P_SOUS_EXTRUSION_A_PRIORI:.2%}")
     
     observations = {"E": 1, "M": 1, "T": 1, "D": 1, "F": 1}
-    p_s_sachant_observations = probabilite_sous_extrusion(observations)
+    p_s_sachant_observations = p_sous_extrusion_sachant(observations)
     print(f"P(S=1 | E=1, M=1, T=1, D=1, F=1) = {p_s_sachant_observations:.2%}")
 
     observations = {"E": 0, "M": 0, "T": 0, "D": 0, "F": 0}
-    p_s_sachant_observations = probabilite_sous_extrusion(observations)
+    p_s_sachant_observations = p_sous_extrusion_sachant(observations)
     print(f"P(S=1 | E=0, M=0, T=0 , D=0, F=0) = {p_s_sachant_observations:.2%}")
 
     observations = {"E": 1, "M": 1}
-    p_s_sachant_observations = probabilite_sous_extrusion(observations)
+    p_s_sachant_observations = p_sous_extrusion_sachant(observations)
     print(f"P(S=1 | E=1, M=1) = {p_s_sachant_observations:.2%}")
 
-    print(f"P(S=1) = {P_SOUS_EXTRUSION:.2%}")
-    
+    print(f"P(S=1) = {P_SOUS_EXTRUSION_A_PRIORI:.2%}")
+

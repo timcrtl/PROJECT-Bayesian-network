@@ -1,3 +1,3 @@
 uv run -m prb.inference #lance le programme qui définit l'inférence
-uv run -m prb.gibbs #Lance le programme 
+uv run -m prb.gibbs_simplified #Lance le programme de Gibbs
 uv run pytest #permet de lancer les tests 
