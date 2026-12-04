@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 10v.py
 joint_distribution.py
+maternite_3v.py
 src/prb/10v.py
 src/prb/maternite_3v.py
 src/prb/joint_distribution.py
