@@ -19,12 +19,16 @@ def estimations(n_iterations: int, graines: list[int], burn_in: int) -> list[flo
 
 if __name__ == "__main__":
     exact = probabilite_exacte(REQUETE, OBSERVATIONS)
-    liste = estimations(n_iterations=1000, graines=list(range(10)), burn_in=100)
-    for graine, e in enumerate(liste):
-        ecart = e - exact
-        print(f"graine {graine} : {e:.2%}   (écart {ecart:+.2%})")
+    graines = list(range(40))
+    print(f"Valeur exacte : {exact:.2%}")
+    burn_in = 100
+    print(f"{'longueur':>8} {'moyenne':>13}  {'écart moyen à l’exact':>21}   {'écart-type':>10}   {'écart x racine(n)':>17}")
 
-    moyenne = mean(liste)
-    ecart_type = stdev(liste)
-    erreur_moyenne = mean(abs(e - exact) for e in liste)
-    print(f"moyenne {moyenne:.2%}   erreur moyenne {erreur_moyenne:.2%}   écart-type {ecart_type:.2%}   exact {exact:.2%}")
+    for n_iterations in [1_000, 3_000, 10_000, 30_000, 100_000]:
+        liste = estimations(n_iterations=n_iterations, graines=graines, burn_in=burn_in)
+        ecart_moyen_a_l_exact = mean(abs(e - exact) for e in liste)
+        n_comptes = n_iterations - burn_in
+        produit = ecart_moyen_a_l_exact * (n_comptes ** 0.5)
+        ecart_type = stdev(liste)
+        moyenne = mean(liste)
+        print(f"{n_iterations:>8} {moyenne:>13.2%}  {ecart_moyen_a_l_exact:>21.2%}   {ecart_type:>10.2%}   {produit:>17.3f}")
