@@ -1,11 +1,3 @@
-"""Étude de convergence de Gibbs pour plusieurs requêtes, avec graphiques.
-
-Version généralisée de convergence_gibbs.py : même démarche (plusieurs chaînes
-par longueur, écart moyen à l'exact), mais pour une liste de requêtes, et
-avec deux figures enregistrées dans PROJECT/figures/.
-
-Lancer depuis PROJECT :  uv run python -m prb.convergence_gibbs_general
-"""
 
 from pathlib import Path
 from random import Random
