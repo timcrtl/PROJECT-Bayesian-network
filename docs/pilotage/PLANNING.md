@@ -1,9 +1,9 @@
 # Planning prévisionnel du projet
 
-Mise à jour du 20 novembre 2026. Le projet porte sur le diagnostic de
+Mise à jour du 8 décembre 2026. Le projet porte sur le diagnostic de
 sous-extrusion et l’aide à la décision lors du contrôle de pièces imprimées en 3D.
 Le **vendredi 15 janvier 2027** sert de date de travail, à confirmer avec
-l’encadrant.
+l’encadrant. Le symbole ✓ signale les travaux réalisés.
 
 ```mermaid
 gantt
@@ -14,20 +14,21 @@ gantt
     todayMarker off
 
     section Travaux réalisés
-    Notes sur les supports Stanford                  :done, stanford, 2026-11-12, 1d
-    Choix du diagnostic de sous-extrusion             :milestone, done, sujet, 2026-11-20, 0d
-    Graphe à six variables et CPT fictives            :done, modele, 2026-11-20, 1d
-    Premier générateur de pièces synthétiques         :done, generateur, 2026-11-20, 1d
+    ✓ Notes sur les supports Stanford                :done, stanford, 2026-11-12, 1d
+    ✓ Choix du diagnostic de sous-extrusion          :milestone, done, sujet, 2026-11-20, 0d
+    ✓ Graphe à six variables et CPT fictives         :done, modele, 2026-11-20, 1d
+    ✓ Générateur de pièces synthétiques              :done, generateur, 2026-11-20, 1d
+    ✓ Inférence exacte vérifiée par des tests        :done, inference, 2026-11-29, 2d
+    ✓ Gibbs et étude de convergence                  :done, gibbs, 2026-12-01, 2026-12-07
+    ✓ Apprentissage par comptage, taille et lissage  :done, apprentissage, 2026-12-08, 1d
 
-    section Cadrage et prototype
-    Préciser les mesures et les critères d’évaluation :cadrage, 2026-11-23, 2026-11-28
-    Définir les seuils et le contrôle de confirmation :seuils, 2026-11-23, 2026-11-28
-    Vérifier l’inférence exacte sur les cas de référence :inference, 2026-11-30, 2026-12-05
-    Estimer les CPT à partir des données synthétiques :apprentissage, 2026-12-07, 2026-12-11
-    Démonstration minimale reproductible             :milestone, demo, 2026-12-11, 0d
+    section Prototype
+    Apprentissage avec S caché (EM ou Gibbs)          :cache, 2026-12-09, 2026-12-13
+    Définir les seuils et le contrôle de confirmation :seuils, 2026-12-09, 2026-12-13
+    Démonstration minimale reproductible             :milestone, demo, 2026-12-13, 0d
 
     section Évaluation et rendu
-    Évaluer indices manquants et données rares        :evaluation, 2026-12-14, 2026-12-19
+    Évaluer sur une population indépendante           :evaluation, 2026-12-14, 2026-12-19
     Rédiger le rapport pédagogique                   :rapport, 2026-11-23, 2027-01-09
     Marge de fin d’année                             :marge, 2026-12-21, 2027-01-04
     Relecture et reproduction de la démonstration    :relecture, 2027-01-04, 2027-01-15
@@ -36,10 +37,10 @@ gantt
 
 Le [graphe](GRAPH.md) décrit le diagnostic et les trois actions possibles.
 Les [CPT](CPT.md) servent de référence pour simuler les pièces et vérifier
-l’apprentissage. L’évaluation compare les paramètres estimés aux paramètres
-de simulation et vérifie le calcul du diagnostic lorsque certains indices
-sont indisponibles. Gibbs et EM restent des extensions possibles pour
-l’inférence approchée et l’apprentissage sur données incomplètes.
+l’apprentissage. Gibbs est implémenté et comparé au calcul exact.
+L’apprentissage est fait sur pièces complètes ; il reste à le faire quand le
+défaut S est caché. Les seuils de décision, prévus fin novembre, ne sont pas
+encore fixés : ils sont replanifiés avec la démonstration minimale.
 
 ## Priorités proposées
 

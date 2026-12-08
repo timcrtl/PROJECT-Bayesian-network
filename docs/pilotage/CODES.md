@@ -1,8 +1,9 @@
 # Ce que fait chaque programme
 
-Ce document explique simplement le rôle des trois programmes de `src/prb/` :
-`piece_generator.py`, `inference.py` et `gibbs_simplified.py`. Il s'adresse à quelqu'un
-qui découvre les réseaux bayésiens.
+Ce document explique simplement le rôle des programmes de `src/prb/` :
+`piece_generator.py`, `inference.py`, `gibbs_simplified.py` (avec ses études
+de convergence) et `apprentissage.py` (avec son étude). Il s'adresse à
+quelqu'un qui découvre les réseaux bayésiens. Mise à jour du 8 décembre 2026.
 
 ## Vue d'ensemble
 
@@ -27,16 +28,19 @@ Le défaut S *cause* les indices : une pièce sous-extrudée montre plus souvent
 des espaces, une masse trop faible, etc. On ne voit jamais S directement, seuls
 les indices sont observables.
 
-Les trois programmes jouent chacun un rôle différent :
+Les programmes jouent chacun un rôle différent :
 
 | Programme | Rôle | Image |
 | --- | --- | --- |
 | `piece_generator.py` | Définit le réseau et fabrique des pièces fictives | Dessiner la carte et simuler des trajets |
 | `inference.py` | Calcule exactement la probabilité du défaut vu les indices | Lire la carte pour répondre à une question |
-| `gibbs_simplified.py` | Retrouve cette probabilité en tirant au sort | Une autre façon de lire la carte, qui servira plus tard à la redessiner |
+| `gibbs_simplified.py` | Retrouve cette probabilité en tirant au sort | Une autre façon de lire la carte |
+| `convergence_gibbs*.py` | Mesure la précision de Gibbs selon la longueur de la chaîne | Vérifier que la lecture approchée est fiable |
+| `apprentissage.py` | Retrouve les tables à partir de pièces simulées | Redessiner la carte à partir des trajets |
+| `etude_apprentissage.py` | Mesure la qualité des tables apprises selon le nombre de pièces | Combien de trajets faut-il pour une bonne carte ? |
 
 Important : **`inference.py` et `gibbs_simplified.py` ne construisent pas le réseau, ils
-s'en servent.** Le réseau est écrit à la main dans `piece_generator.py`.
+s'en servent.** `apprentissage.py` en estime les tables à partir des données. Le réseau est écrit à la main dans `piece_generator.py`.
 
 ## 1. `piece_generator.py` : le réseau et le simulateur
 
@@ -134,9 +138,9 @@ uv run python -m prb.inference
 
 ## 3. `gibbs_simplified.py` : retrouver la probabilité en tirant au sort
 
-### Ce qu'il fait aujourd'hui
+### Ce qu'il fait
 
-Deux briques sont écrites :
+Deux briques :
 
 - `tirer_s` demande à `inference.py` la probabilité du défaut sachant les
   cinq indices, puis tire au sort « défaut » ou « pas de défaut » avec cette
@@ -144,47 +148,90 @@ Deux briques sont écrites :
 - `tirer_indice` tire un indice inconnu sachant S, avec la probabilité lue
   dans `P_INDICE`.
 
-Vérification : sur 100 000 tirages avec E = 1, M = 1, T = 0, D = 1, F = 0,
-`tirer_s` donne environ 76 %, comme le calcul exact pour ces cinq valeurs.
-Ce test valide la brique, pas la méthode : la boucle de Gibbs, qui alterne
-les deux tirages, devra retrouver P(S = 1 | E = 1, M = 1) ≈ 86,7 % quand
-T, D et F sont inconnus.
+La fonction `gibbs(requete, observations, ...)` les alterne : à chaque tour,
+elle retire S, puis chaque indice inconnu. Les indices observés restent fixés.
+Après un temps de chauffe (*burn-in*), elle compte la proportion des tours où
+la requête est vraie. Cette proportion estime P(requête | observations).
 
-À ce stade, c'est donc **une vérification et une première brique** : on
-retombe sur le résultat d'`inference.py` par une autre méthode.
-
-### À quoi il servira : apprendre le réseau à partir des données
-
-Dans `observations.csv`, **S n'est jamais visible**. Si l'on veut retrouver
-les tables de probabilités à partir des données, au lieu de les écrire à la
-main, on tombe sur un problème de poule et d'œuf :
-
-- pour estimer les tables, il faudrait savoir quelles pièces ont le défaut ;
-- pour savoir quelles pièces ont le défaut, il faudrait connaître les tables.
-
-L'échantillonnage de Gibbs résout ce problème en alternant de nombreuses fois :
-
-1. avec les tables actuelles, **tirer au sort** S pour chaque pièce (c'est le
-   rôle de `tirer_s`) ;
-2. avec ces S tirés, **réestimer** les tables en comptant ;
-3. recommencer.
-
-Après de nombreux tours, les tables se stabilisent près des vraies valeurs.
-Comme le générateur connaît les vraies tables, on peut mesurer l'écart et
-vérifier que la méthode fonctionne.
+Exemple : avec E = 1 et M = 1 observés, T, D et F inconnus, la chaîne
+retrouve P(S = 1 | E = 1, M = 1) ≈ 86,7 %, la valeur du calcul exact. La
+fonction accepte aussi des requêtes sur un indice (P(T = 1 | E = 1, M = 1))
+ou sur plusieurs variables à la fois.
 
 ```bash
 uv run python -m prb.gibbs_simplified
 ```
 
-## Comment les trois programmes s'enchaînent
+### Vérification de la convergence
+
+`convergence_gibbs.py` (une requête) et `convergence_gibbs_general.py` (cinq
+requêtes) lancent 40 chaînes de 1 000 à 100 000 tours et comparent chaque
+estimation à la valeur exacte. L'erreur d'une chaîne diminue comme 1/√n :
+environ 1,2 point pour 1 000 tours, trois fois moins pour dix fois plus de
+tours. Les graphiques sont dans `figures/convergence_gibbs_*.png`.
+
+```bash
+uv run python -m prb.convergence_gibbs_general
+```
+
+Ici, Gibbs n'apporte rien de plus que le calcul exact, qui est instantané sur
+un si petit réseau. Son intérêt est pédagogique, et il servira pour
+l'apprentissage quand S est caché.
+
+## 4. `apprentissage.py` : retrouver les tables à partir des données
+
+### Sur des pièces complètes (fait)
+
+Quand S est connu (`verite.csv`), apprendre les tables revient à compter :
+
+- P(S = 1) ≈ nombre de pièces défectueuses / nombre de pièces ;
+- P(E = 1 | S = 1) ≈ nombre de pièces défectueuses avec E / nombre de pièces
+  défectueuses, et de même pour chaque indice et chaque valeur de S.
+
+Le **lissage de Laplace** ajoute une pièce fictive dans chaque case. Il évite
+qu'une probabilité apprise vaille exactement 0 % ou 100 % sur un petit
+échantillon, ce qui rendrait un indice « impossible ».
+
+`etude_apprentissage.py` répète l'apprentissage sur 30 populations de 50 à
+10 000 pièces. L'écart moyen aux vraies tables passe d'environ 12 points
+(50 pièces) à moins de 1 point (10 000 pièces), toujours en 1/√n. Le lissage
+n'est utile qu'en dessous d'environ 500 pièces. Les graphiques sont dans
+`figures/apprentissage_*.png` et le détail dans `help/glossaire.md`.
+
+```bash
+uv run python -m prb.apprentissage
+uv run python -m prb.etude_apprentissage
+```
+
+### Quand S est caché (à faire)
+
+Dans `observations.csv`, **S n'est jamais visible**. On tombe alors sur un
+problème de poule et d'œuf :
+
+- pour estimer les tables, il faudrait savoir quelles pièces ont le défaut ;
+- pour savoir quelles pièces ont le défaut, il faudrait connaître les tables.
+
+Deux méthodes alternent les deux étapes jusqu'à stabilisation :
+
+1. avec les tables actuelles, **deviner** S pour chaque pièce, soit en le
+   tirant au sort (Gibbs, rôle de `tirer_s`), soit en gardant sa probabilité
+   (algorithme EM) ;
+2. avec ces S, **réestimer** les tables en comptant ;
+3. recommencer.
+
+Comme le générateur connaît les vraies tables, on pourra mesurer l'écart et
+vérifier que la méthode fonctionne.
+
+## Comment les programmes s'enchaînent
 
 ```mermaid
 flowchart LR
     G["piece_generator.py<br/>réseau + population fictive"] -->|tables| I["inference.py<br/>P(défaut | indices), exact"]
-    G -->|observations.csv| A["Apprentissage des tables<br/>(à faire, avec Gibbs)"]
-    I -->|tirer_s| Gi["gibbs_simplified.py<br/>tirage au sort de S"]
-    Gi --> A
+    G -->|verite.csv| A["apprentissage.py<br/>comptage (fait)"]
+    G -->|observations.csv| H["Apprentissage S caché<br/>(à faire : EM ou Gibbs)"]
+    I -->|tirer_s| Gi["gibbs_simplified.py<br/>P(requête | observations), approché"]
+    Gi --> H
+    H -->|tables apprises| I
     A -->|tables apprises| I
     I --> Dec["Décision : accepter,<br/>approfondir, écarter<br/>(seuils à fixer)"]
 ```

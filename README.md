@@ -39,10 +39,17 @@ Le [graphe](docs/pilotage/GRAPH.md) et les
 5. **Évaluation et décision** : mesurer la qualité des probabilités prédites
    sur une population indépendante et fixer les seuils de décision.
 
-État actuel : les étapes 1 et 3 sont implémentées. L’inférence exacte est
-vérifiée par des tests : elle concorde avec une énumération complète de la loi
-jointe sur les 243 combinaisons d’indices observés ou inconnus. Les étapes 2,
-4 et 5 sont à réaliser. Les seuils de décision ne sont pas encore fixés.
+État au 8 décembre 2026 :
+
+| Étape | État |
+| --- | --- |
+| 1. Inférence exacte | Faite et testée : concorde avec une énumération complète de la loi jointe sur les 243 combinaisons d’indices observés ou inconnus |
+| 2. Échantillonnage de Gibbs | Fait : S et les indices inconnus sont retirés à tour de rôle. Sur 40 chaînes, l’erreur décroît en 1/√n (environ 1,2 point pour 1 000 tours) |
+| 3. Population fictive | Faite (`population_3d/`, 1 000 pièces, 30 % d’indices masqués) |
+| 4. Apprentissage | Fait sur pièces complètes (S connu), par comptage avec lissage de Laplace. Reste à faire sur `observations.csv`, où S est caché (EM ou Gibbs) |
+| 5. Évaluation et décision | À faire. Les seuils de décision ne sont pas encore fixés |
+
+Les 30 tests passent (`uv run pytest`).
 
 ### Utilisation
 
@@ -51,6 +58,18 @@ Le projet utilise [uv](https://docs.astral.sh/uv/) et Python 3.14.
 ```bash
 # Exemples d’inférence exacte
 uv run python -m prb.inference
+
+# Gibbs comparé au calcul exact sur quelques requêtes
+uv run python -m prb.gibbs_simplified
+
+# Étude de convergence de Gibbs (tableau et graphiques dans figures/)
+uv run python -m prb.convergence_gibbs_general
+
+# Apprentissage des tables sur population_3d/verite.csv
+uv run python -m prb.apprentissage
+
+# Effet de la taille de la population et du lissage (tableau et graphiques)
+uv run python -m prb.etude_apprentissage
 
 # Lancer les tests
 uv run pytest
@@ -67,11 +86,16 @@ indices) et `observations.csv` (indices seulement, valeurs manquantes vides).
 | Chemin | Rôle |
 | --- | --- |
 | `src/prb/piece_generator.py` | Réseau générateur de la population fictive |
-| `src/prb/inference.py` | Inférence exacte de la probabilité de sous-extrusion |
-| `tests/` | Tests de l’inférence exacte (`uv run pytest`) |
+| `src/prb/inference.py` | Inférence exacte : P(S \| indices) et toute probabilité du réseau |
+| `src/prb/gibbs_simplified.py` | Échantillonnage de Gibbs |
+| `src/prb/convergence_gibbs.py`, `convergence_gibbs_general.py` | Étude de convergence de Gibbs face au calcul exact |
+| `src/prb/apprentissage.py` | Apprentissage des tables par comptage |
+| `src/prb/etude_apprentissage.py` | Effet de la taille de la population et du lissage |
+| `tests/` | Tests de l’inférence, de Gibbs et des études de convergence |
+| `figures/` | Graphiques produits par les deux études |
 | `population_3d/` | Exemple de population générée |
-| `docs/pilotage/` | Graphe, tables de probabilités et planning |
-| `src/prb/__init__.py`, `10v.py`, `joint_distribution.py` | Exercices antérieurs sur un exemple en maternité, conservés pour mémoire |
+| `docs/pilotage/` | Graphe, tables de probabilités, rôle des programmes (`CODES.md`) et planning |
+| `help/` | Glossaire des noms du code et aide-mémoire des commandes |
 
 Le rendu final comprendra ce prototype reproductible et un **rapport
 pédagogique** destiné aux non-spécialistes.
@@ -91,8 +115,10 @@ deflection under load), assumed conditionally independent given `S`.
 The work proceeds from exact inference, to Gibbs sampling compared against it,
 to a synthetic population drawn from a generator network, to learning the
 conditional probability tables by counting, and finally to evaluation and
-decision thresholds. Exact inference and the generator are implemented; the
-other steps are in progress. See the French section above for commands.
+decision thresholds. Exact inference, Gibbs sampling (with a convergence
+study), the generator and learning from complete data are implemented and
+tested. Learning with the defect hidden, evaluation and decision thresholds
+are still to do. See the French section above for commands.
 
 The final submission will include this reproducible prototype and a
 **report for non-specialists**.

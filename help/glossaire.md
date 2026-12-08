@@ -165,7 +165,7 @@ Renvoie, pour chaque pièce, sa ligne complète et sa ligne observée.
 
 ---
 
-## 9. Apprentissage des tables — `apprentissage.py` *(en cours)*
+## 9. Apprentissage des tables — `apprentissage.py` *(pièces complètes ; S caché à faire)*
 
 ### `estimer_tables(pieces, lissage)`
 Estime P(S=1) et P(X=1 | S) **par comptage** sur une liste de pièces complètes (S connu).

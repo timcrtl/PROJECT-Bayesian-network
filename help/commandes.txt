@@ -1,3 +1,9 @@
-uv run -m prb.inference #lance le programme qui définit l'inférence
-uv run -m prb.gibbs_simplified #Lance le programme de Gibbs
-uv run pytest #permet de lancer les tests 
+uv run -m prb.inference                      # exemples d'inférence exacte
+uv run -m prb.gibbs_simplified               # Gibbs comparé au calcul exact
+uv run -m prb.convergence_gibbs              # convergence de Gibbs, une requête
+uv run -m prb.convergence_gibbs_general      # convergence de Gibbs, cinq requêtes + graphiques
+uv run -m prb.apprentissage                  # tables apprises sur population_3d/verite.csv
+uv run -m prb.etude_apprentissage            # effet de la taille et du lissage + graphiques
+uv run -m prb.piece_generator population --taille 1000 --graine 42 --taux-manquants 0.3
+                                             # nouvelle population (dossier de sortie inexistant)
+uv run pytest                                # lancer les tests
