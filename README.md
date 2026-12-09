@@ -1,13 +1,27 @@
-# Réseaux bayésiens pour le contrôle qualité en impression 3D · Bayesian networks for 3D-printing quality control
+# Comprendre les réseaux bayésiens, illustrés par l’impression 3D · Understanding Bayesian networks, illustrated with 3D printing
 
 ## Français
 
-Ce projet de recherche étudie comment un réseau bayésien peut aider à décider
-du sort d’une pièce imprimée en 3D. À partir d’indices relevés sur une pièce
-terminée, le réseau estime la probabilité qu’elle présente une
-**sous-extrusion**. Cette probabilité oriente ensuite trois actions :
-**accepter** la pièce, **approfondir le contrôle** ou l’**écarter** du lot.
-Toutes les données sont fictives.
+### But du projet
+
+Ce projet a pour but de **comprendre comment fonctionne un réseau bayésien** :
+comment il représente des liens de cause à effet entre variables, comment il
+calcule une probabilité à partir d’observations (inférence), comment on
+l’approche par simulation (échantillonnage de Gibbs) et comment on retrouve
+ses probabilités à partir de données (apprentissage).
+
+Le contrôle qualité en impression 3D n’est qu’un **exemple pour illustrer**
+ces notions. Il a été choisi parce qu’il est concret et assez petit pour tout
+calculer et tout vérifier. Le projet ne cherche pas à produire un outil de
+contrôle réel : toutes les données et toutes les probabilités sont fictives.
+
+### L’exemple
+
+Un opérateur contrôle une pièce imprimée en 3D terminée. À partir d’indices
+relevés sur la pièce, le réseau estime la probabilité qu’elle présente une
+**sous-extrusion** (pas assez de matière déposée). Cette probabilité peut
+ensuite orienter trois actions : **accepter** la pièce, **approfondir le
+contrôle** ou l’**écarter** du lot.
 
 ### Le modèle
 
@@ -39,7 +53,7 @@ Le [graphe](docs/pilotage/GRAPH.md) et les
 5. **Évaluation et décision** : mesurer la qualité des probabilités prédites
    sur une population indépendante et fixer les seuils de décision.
 
-État au 8 décembre 2026 :
+État au 9 décembre 2026 :
 
 | Étape | État |
 | --- | --- |
@@ -47,9 +61,9 @@ Le [graphe](docs/pilotage/GRAPH.md) et les
 | 2. Échantillonnage de Gibbs | Fait : S et les indices inconnus sont retirés à tour de rôle. Sur 40 chaînes, l’erreur décroît en 1/√n (environ 1,2 point pour 1 000 tours) |
 | 3. Population fictive | Faite (`population_3d/`, 1 000 pièces, 30 % d’indices masqués) |
 | 4. Apprentissage | Fait sur pièces complètes (S connu), par comptage avec lissage de Laplace. Reste à faire sur `observations.csv`, où S est caché (EM ou Gibbs) |
-| 5. Évaluation et décision | À faire. Les seuils de décision ne sont pas encore fixés |
+| 5. Évaluation et décision | Décision faite (`decision.py`) : seuils 5 % et 80 %, tirés de coûts fictifs. Évaluation sur une population indépendante à faire |
 
-Les 30 tests passent (`uv run pytest`).
+Les 48 tests passent (`uv run pytest`).
 
 ### Utilisation
 
@@ -70,6 +84,9 @@ uv run python -m prb.apprentissage
 
 # Effet de la taille de la population et du lissage (tableau et graphiques)
 uv run python -m prb.etude_apprentissage
+
+# Règle de décision : seuils, exemples et bilan sur la production
+uv run python -m prb.decision
 
 # Lancer les tests
 uv run pytest
@@ -102,11 +119,21 @@ pédagogique** destiné aux non-spécialistes.
 
 ## English
 
-This research project studies how a Bayesian network can support the decision
-on a 3D-printed part. From clues measured on a finished part, the network
-estimates the probability of **under-extrusion**. That probability drives
-three actions: **accept** the part, **inspect further** or **reject** it from
-the batch. All data is synthetic.
+The goal of this project is to **understand how a Bayesian network works**:
+how it represents cause-and-effect links between variables, how it computes a
+probability from observations (inference), how it can be approximated by
+simulation (Gibbs sampling) and how its probabilities can be recovered from
+data (learning).
+
+Quality control in 3D printing is only an **illustrative example**, chosen
+because it is concrete and small enough to compute and check everything. The
+project does not aim at a real inspection tool: all data and probabilities
+are synthetic.
+
+In the example, the network estimates the probability that a finished part
+shows **under-extrusion**, from clues measured on it. That probability can
+then drive three actions: **accept** the part, **inspect further** or
+**reject** it from the batch.
 
 The network has one hidden defect `S` and five binary clues (`E` visible gaps
 between lines, `M` low mass, `T` thin wall, `D` narrow detail, `F` excessive

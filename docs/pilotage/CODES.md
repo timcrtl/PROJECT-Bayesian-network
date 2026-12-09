@@ -233,9 +233,10 @@ flowchart LR
     Gi --> H
     H -->|tables apprises| I
     A -->|tables apprises| I
-    I --> Dec["Décision : accepter,<br/>approfondir, écarter<br/>(seuils à fixer)"]
+    I --> Dec["Décision : accepter,<br/>approfondir, écarter<br/>decision.py : seuils 5 % / 80 %"]
 ```
 
-Pour devenir une **aide à la décision**, il restera à transformer la
-probabilité en action : par exemple accepter la pièce sous un certain seuil,
-l'écarter au-dessus d'un autre, et approfondir le contrôle entre les deux.
+`decision.py` transforme la probabilité en action : accepter sous 5 %,
+écarter à partir de 80 %, approfondir le contrôle entre les deux. Les seuils
+sont calculés à partir de coûts fictifs (`seuils_depuis_couts`) ; voir le
+glossaire, section 11.

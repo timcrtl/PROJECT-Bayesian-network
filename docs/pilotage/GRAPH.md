@@ -29,8 +29,15 @@ marginalisé en sommant sur ses deux états possibles.
 ## Décision de contrôle
 
 La règle de décision utilise la probabilité de sous-extrusion calculée à
-partir des observations disponibles. Les deux seuils et le contrôle de
-confirmation restent à définir.
+partir des observations disponibles. Proposition du 9 décembre 2026
+(`src/prb/decision.py`) : **seuil bas 5 %, seuil haut 80 %**.
+
+Les seuils découlent de trois coûts fictifs, exprimés en contrôles de
+confirmation : un contrôle coûte 1, une bonne pièce écartée 5, une pièce
+défectueuse acceptée 20. On choisit l'action dont le coût moyen est le plus
+faible : accepter coûte `20 p`, approfondir `1`, écarter `5 (1 − p)`. D'où
+seuil bas = 1/20 et seuil haut = 1 − 1/5. Le contrôle de confirmation est
+supposé révéler le défaut à coup sûr ; sa nature concrète reste à préciser.
 
 | Probabilité estimée | Action |
 | --- | --- |
