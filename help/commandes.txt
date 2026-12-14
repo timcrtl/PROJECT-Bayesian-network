@@ -1,3 +1,5 @@
+uv run -m prb.aide_decision                  # AIDE À LA DÉCISION : questions sur les indices de la pièce
+uv run -m prb.aide_decision --indices E=1,M=0  # réponse directe ; --tables verite.csv pour des tables apprises
 uv run -m prb.inference                      # exemples d'inférence exacte
 uv run -m prb.gibbs_simplified               # Gibbs comparé au calcul exact
 uv run -m prb.convergence_gibbs              # convergence de Gibbs, une requête
@@ -5,6 +7,8 @@ uv run -m prb.convergence_gibbs_general      # convergence de Gibbs, cinq requê
 uv run -m prb.apprentissage                  # tables apprises sur population_3d/verite.csv
 uv run -m prb.etude_apprentissage            # effet de la taille et du lissage + graphiques
 uv run -m prb.decision                       # seuils, exemples de décision, bilan sur la production
+uv run -m prb.demo                           # bout en bout : apprendre, inférer, décider, bilan des erreurs
+uv run -m prb.demo --apprentissage 100 --taux-manquants 0.2   # options : tailles, graine, masquage, lissage
 uv run -m prb.piece_generator population --taille 1000 --graine 42 --taux-manquants 0.3
                                              # nouvelle population (dossier de sortie inexistant)
 uv run pytest                                # lancer les tests

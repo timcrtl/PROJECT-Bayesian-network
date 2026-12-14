@@ -1,9 +1,10 @@
 # Planning prévisionnel du projet
 
-Mise à jour du 8 décembre 2026. Le projet porte sur le diagnostic de
+Mise à jour du 14 décembre 2026. Le projet porte sur le diagnostic de
 sous-extrusion et l’aide à la décision lors du contrôle de pièces imprimées en 3D.
-Le **vendredi 15 janvier 2027** sert de date de travail, à confirmer avec
-l’encadrant. Le symbole ✓ signale les travaux réalisés.
+Calendrier fixé avec l'encadrant le 14 décembre : plan du rapport le
+7 janvier 2027, documentation envoyée vers la mi-janvier, version gelée la
+troisième semaine de janvier (date de travail : mercredi 20 janvier). Le symbole ✓ signale les travaux réalisés.
 
 ```mermaid
 gantt
@@ -23,24 +24,30 @@ gantt
     ✓ Apprentissage par comptage, taille et lissage  :done, apprentissage, 2026-12-08, 1d
 
     section Prototype
-    Apprentissage avec S caché (EM ou Gibbs)          :cache, 2026-12-09, 2026-12-13
-    Définir les seuils et le contrôle de confirmation :seuils, 2026-12-09, 2026-12-13
-    Démonstration minimale reproductible             :milestone, demo, 2026-12-13, 0d
+    Apprentissage avec indices manquants (si le temps) :cache, 2026-12-21, 2027-01-06
+    ✓ Seuils de décision (5 % et 80 %)               :done, seuils, 2026-12-09, 1d
+    ✓ Démonstration minimale reproductible           :milestone, done, demo, 2026-12-14, 0d
 
-    section Évaluation et rendu
-    Évaluer sur une population indépendante           :evaluation, 2026-12-14, 2026-12-19
-    Rédiger le rapport pédagogique                   :rapport, 2026-11-23, 2027-01-09
-    Marge de fin d’année                             :marge, 2026-12-21, 2027-01-04
-    Relecture et reproduction de la démonstration    :relecture, 2027-01-04, 2027-01-15
-    Rendu final prévisionnel                         :milestone, crit, rendu, 2027-01-15, 0d
+    section Structures pédagogiques (réunion du 14/12)
+    Finir et tester le modèle à cinq indices           :cinq, 2026-12-14, 2026-12-18
+    Structures en V, diamant et X et observations clés :structures, 2026-12-18, 2027-01-06
+    Réunion : plan du rapport                          :milestone, plan, 2027-01-07, 0d
+
+    section Rendu
+    Rédiger la documentation Sphinx                    :rapport, 2026-12-21, 2027-01-13
+    Documentation envoyée à l'encadrant                :milestone, envoi, 2027-01-13, 0d
+    Corrections après son retour                       :corrections, 2027-01-14, 2027-01-19
+    Version finale gelée et distribuée                 :milestone, crit, rendu, 2027-01-20, 0d
+    Relectures croisées et notes                       :relectures, 2027-01-20, 2027-01-31
 ```
 
 Le [graphe](GRAPH.md) décrit le diagnostic et les trois actions possibles.
 Les [CPT](CPT.md) servent de référence pour simuler les pièces et vérifier
 l’apprentissage. Gibbs est implémenté et comparé au calcul exact.
-L’apprentissage est fait sur pièces complètes ; il reste à le faire quand le
-défaut S est caché. Les seuils de décision, prévus fin novembre, ne sont pas
-encore fixés : ils sont replanifiés avec la démonstration minimale.
+L’apprentissage est fait sur pièces complètes. L’apprentissage avec
+observations manquantes viendra après les structures pédagogiques, si le temps
+le permet (réunion du 14 décembre). Les seuils de décision sont fixés depuis le
+9 décembre (5 % et 80 %).
 
 ## Priorités proposées
 

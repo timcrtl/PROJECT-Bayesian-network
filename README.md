@@ -53,7 +53,7 @@ Le [graphe](docs/pilotage/GRAPH.md) et les
 5. **Évaluation et décision** : mesurer la qualité des probabilités prédites
    sur une population indépendante et fixer les seuils de décision.
 
-État au 9 décembre 2026 :
+État au 14 décembre 2026 :
 
 | Étape | État |
 | --- | --- |
@@ -61,15 +61,20 @@ Le [graphe](docs/pilotage/GRAPH.md) et les
 | 2. Échantillonnage de Gibbs | Fait : S et les indices inconnus sont retirés à tour de rôle. Sur 40 chaînes, l’erreur décroît en 1/√n (environ 1,2 point pour 1 000 tours) |
 | 3. Population fictive | Faite (`population_3d/`, 1 000 pièces, 30 % d’indices masqués) |
 | 4. Apprentissage | Fait sur pièces complètes (S connu), par comptage avec lissage de Laplace. Reste à faire sur `observations.csv`, où S est caché (EM ou Gibbs) |
-| 5. Évaluation et décision | Décision faite (`decision.py`) : seuils 5 % et 80 %, tirés de coûts fictifs. Évaluation sur une population indépendante à faire |
+| 5. Évaluation et décision | Décision faite (`decision.py`) : seuils 5 % et 80 %, tirés de coûts fictifs. Démonstration de bout en bout (`demo.py`) : apprentissage sur une population, décision sur une population de contrôle indépendante. Programme d'aide à la décision pour l'opérateur (`aide_decision.py`) |
 
-Les 48 tests passent (`uv run pytest`).
+Les 58 tests passent (`uv run pytest`).
 
 ### Utilisation
 
 Le projet utilise [uv](https://docs.astral.sh/uv/) et Python 3.14.
 
 ```bash
+# Aide à la décision : l'opérateur indique les indices relevés sur sa pièce
+uv run python -m prb.aide_decision
+uv run python -m prb.aide_decision --indices E=1,M=0
+uv run python -m prb.aide_decision --tables population_3d/verite.csv   # tables apprises
+
 # Exemples d’inférence exacte
 uv run python -m prb.inference
 
@@ -87,6 +92,10 @@ uv run python -m prb.etude_apprentissage
 
 # Règle de décision : seuils, exemples et bilan sur la production
 uv run python -m prb.decision
+
+# Démonstration de bout en bout : apprendre, inférer, décider, compter les erreurs
+uv run python -m prb.demo
+uv run python -m prb.demo --apprentissage 100 --taux-manquants 0.2
 
 # Lancer les tests
 uv run pytest
@@ -144,8 +153,9 @@ to a synthetic population drawn from a generator network, to learning the
 conditional probability tables by counting, and finally to evaluation and
 decision thresholds. Exact inference, Gibbs sampling (with a convergence
 study), the generator and learning from complete data are implemented and
-tested. Learning with the defect hidden, evaluation and decision thresholds
-are still to do. See the French section above for commands.
+tested, as are the decision thresholds, an end-to-end demo (`prb.demo`) and
+an interactive decision aid for the operator (`prb.aide_decision`).
+Learning with the defect hidden is still to do. See the French section above for commands.
 
 The final submission will include this reproducible prototype and a
 **report for non-specialists**.
