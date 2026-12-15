@@ -2,6 +2,8 @@ uv run -m prb.aide_decision                  # AIDE À LA DÉCISION : questions 
 uv run -m prb.aide_decision --indices E=1,M=0  # réponse directe ; --tables verite.csv pour des tables apprises
 uv run -m prb.inference                      # exemples d'inférence exacte
 uv run -m prb.gibbs_simplified               # Gibbs comparé au calcul exact
+uv run -m prb.comptage                       # exact, comptage dans 200 000 pièces et Gibbs côte à côte
+uv run -m prb.calculs                        # calculs à la main, formule par formule
 uv run -m prb.convergence_gibbs              # convergence de Gibbs, une requête
 uv run -m prb.convergence_gibbs_general      # convergence de Gibbs, cinq requêtes + graphiques
 uv run -m prb.apprentissage                  # tables apprises sur population_3d/verite.csv

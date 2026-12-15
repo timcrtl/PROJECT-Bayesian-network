@@ -174,6 +174,32 @@ tours. Les graphiques sont dans `figures/convergence_gibbs_*.png`.
 uv run python -m prb.convergence_gibbs_general
 ```
 
+### Vérification par comptage dans une population
+
+`comptage.py` estime la même probabilité sans aucune méthode d'inférence. Il
+génère 200 000 pièces, garde celles qui présentent les observations et compte
+la part qui satisfait la requête. Le résultat ne dépend que du générateur,
+d'où son rôle d'arbitre pour juger Gibbs sur les réseaux trop grands pour un
+calcul à la main (diamant, X). Le prix à payer : toutes les pièces
+incompatibles sont jetées. Avec les cinq indices observés, il n'en reste que
+737 sur 200 000, et l'incertitude monte à ±1,6 point.
+
+| Requête | Exact | Comptage | Pièces gardées | Gibbs (50 000 tours) |
+| --- | ---: | ---: | ---: | ---: |
+| P(S=1 \| E=1, M=1) | 86,71 % | 86,69 % | 11 066 | 86,96 % |
+| P(S=1 \| aucune observation) | 8,00 % | 7,97 % | 200 000 | 7,60 % |
+| P(S=1 \| 5 indices observés) | 76,43 % | 76,66 % | 737 | 76,54 % |
+| P(T=1 \| E=1, M=1) | 57,95 % | 58,30 % | 11 066 | 58,43 % |
+| P(S=1, T=1 \| F=1) | 21,88 % | 22,04 % | 33 049 | 22,59 % |
+
+```bash
+uv run python -m prb.comptage
+```
+
+`calculs.py` refait plusieurs de ces probabilités formule par formule, comme
+on le ferait à la main ; `tests/test_calculs.py` vérifie chaque valeur contre
+le calcul exact.
+
 Ici, Gibbs n'apporte rien de plus que le calcul exact, qui est instantané sur
 un si petit réseau. Son intérêt est pédagogique, et il servira pour
 l'apprentissage quand S est caché.
@@ -240,3 +266,31 @@ flowchart LR
 écarter à partir de 80 %, approfondir le contrôle entre les deux. Les seuils
 sont calculés à partir de coûts fictifs (`seuils_depuis_couts`) ; voir le
 glossaire, section 11.
+
+## 5. `aide_decision.py` : le programme pour l'opérateur
+
+C'est le programme d'aide à la décision proprement dit. L'opérateur répond,
+pour chaque indice, oui, non ou « non mesuré ». Le programme affiche la
+probabilité de sous-extrusion et l'action conseillée. Pour chaque indice
+relevé, il donne le facteur par lequel cet indice multiplie ou divise les
+chances de défaut. Pour chaque indice non mesuré, il montre la décision qu'on
+prendrait s'il était mesuré, et la probabilité que cette mesure change la
+décision, ce qui indique la mesure à faire en priorité.
+
+```bash
+uv run python -m prb.aide_decision                    # questions une à une
+uv run python -m prb.aide_decision --indices E=1,M=0  # réponse directe
+uv run python -m prb.aide_decision --tables population_3d/verite.csv
+```
+
+## 6. `demo.py` : la chaîne complète sur des populations
+
+`demo.py` évalue tout le prototype. Il apprend les tables sur une
+population, contrôle 10 000 autres pièces et compare les actions au vrai
+état. Avec les tables apprises sur 1 000 pièces, le coût moyen est de
+0,189 contrôle par pièce, contre 0,177 avec les vraies tables.
+
+```bash
+uv run python -m prb.demo
+uv run python -m prb.demo --apprentissage 100 --taux-manquants 0.2
+```

@@ -11,7 +11,6 @@
 Les mêmes pièces de contrôle sont aussi jugées avec les vraies tables :
 l'écart entre les deux montre ce que coûte l'apprentissage.
 """
-
 import argparse
 from .apprentissage import estimer_tables
 from .decision import (

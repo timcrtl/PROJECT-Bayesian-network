@@ -29,7 +29,7 @@ gantt
     ✓ Démonstration minimale reproductible           :milestone, done, demo, 2026-12-14, 0d
 
     section Structures pédagogiques (réunion du 14/12)
-    Finir et tester le modèle à cinq indices           :cinq, 2026-12-14, 2026-12-18
+    ✓ Finir et tester le modèle à cinq indices         :done, cinq, 2026-12-14, 2026-12-15
     Structures en V, diamant et X et observations clés :structures, 2026-12-18, 2027-01-06
     Réunion : plan du rapport                          :milestone, plan, 2027-01-07, 0d
 

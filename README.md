@@ -53,17 +53,17 @@ Le [graphe](docs/pilotage/GRAPH.md) et les
 5. **Évaluation et décision** : mesurer la qualité des probabilités prédites
    sur une population indépendante et fixer les seuils de décision.
 
-État au 14 décembre 2026 :
+État au 15 décembre 2026 (modèle à cinq indices terminé) :
 
 | Étape | État |
 | --- | --- |
 | 1. Inférence exacte | Faite et testée : concorde avec une énumération complète de la loi jointe sur les 243 combinaisons d’indices observés ou inconnus |
-| 2. Échantillonnage de Gibbs | Fait : S et les indices inconnus sont retirés à tour de rôle. Sur 40 chaînes, l’erreur décroît en 1/√n (environ 1,2 point pour 1 000 tours) |
+| 2. Échantillonnage de Gibbs | Fait : S et les indices inconnus sont retirés à tour de rôle. Sur 40 chaînes, l’erreur décroît en 1/√n (environ 1,2 point pour 1 000 tours). Validé aussi par comptage dans une population de 200 000 pièces (`comptage.py`) |
 | 3. Population fictive | Faite (`population_3d/`, 1 000 pièces, 30 % d’indices masqués) |
 | 4. Apprentissage | Fait sur pièces complètes (S connu), par comptage avec lissage de Laplace. Reste à faire sur `observations.csv`, où S est caché (EM ou Gibbs) |
 | 5. Évaluation et décision | Décision faite (`decision.py`) : seuils 5 % et 80 %, tirés de coûts fictifs. Démonstration de bout en bout (`demo.py`) : apprentissage sur une population, décision sur une population de contrôle indépendante. Programme d'aide à la décision pour l'opérateur (`aide_decision.py`) |
 
-Les 58 tests passent (`uv run pytest`).
+Les 90 tests passent (`uv run pytest`).
 
 ### Utilisation
 
@@ -80,6 +80,9 @@ uv run python -m prb.inference
 
 # Gibbs comparé au calcul exact sur quelques requêtes
 uv run python -m prb.gibbs_simplified
+
+# Calcul exact, comptage dans une population générée et Gibbs, côte à côte
+uv run python -m prb.comptage
 
 # Étude de convergence de Gibbs (tableau et graphiques dans figures/)
 uv run python -m prb.convergence_gibbs_general
