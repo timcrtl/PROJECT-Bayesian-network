@@ -291,5 +291,4 @@ checking by counting in a large generated population, learning from complete
 data and a decision aid are implemented and tested. Learning with missing
 data is still to do. See the French section above for commands.
 
-The final submission will include this reproducible prototype and a
-**report for non-specialists**.
+The final submission will include this reproducible prototype and a report for non-specialists.
