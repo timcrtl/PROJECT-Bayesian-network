@@ -5,9 +5,9 @@ from random import Random
 
 import pytest
 
-from prb.gibbs_simplified import gibbs
-from prb.inference import p_sous_extrusion_sachant, probabilite_exacte
-from prb.piece_generator import P_INDICE
+from prb.modele_5_indices.gibbs_simplified import gibbs
+from prb.modele_5_indices.inference import p_sous_extrusion_sachant, probabilite_exacte
+from prb.modele_5_indices.piece_generator import P_INDICE
 
 
 def test_probabilite_exacte_concorde_avec_bayes_pour_s():

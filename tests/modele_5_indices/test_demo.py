@@ -2,8 +2,8 @@
 
 import pytest
 
-from prb.decision import ACCEPTER, APPROFONDIR, ECARTER, bilan_production
-from prb.demo import evaluer, executer_demo, population_controle
+from prb.modele_5_indices.decision import ACCEPTER, APPROFONDIR, ECARTER, bilan_production
+from prb.modele_5_indices.demo import evaluer, executer_demo, population_controle
 
 
 def test_masquage_retire_les_indices():

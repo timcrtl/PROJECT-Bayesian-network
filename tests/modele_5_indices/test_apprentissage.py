@@ -4,8 +4,8 @@ import csv
 
 import pytest
 
-from prb.apprentissage import apprendre_tables, estimer_tables
-from prb.piece_generator import P_INDICE, P_SOUS_EXTRUSION_A_PRIORI, generate_pieces
+from prb.modele_5_indices.apprentissage import apprendre_tables, estimer_tables
+from prb.modele_5_indices.piece_generator import P_INDICE, P_SOUS_EXTRUSION_A_PRIORI, generate_pieces
 
 
 # --- Générateur -------------------------------------------------------------

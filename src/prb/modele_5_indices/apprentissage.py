@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 from .piece_generator import P_INDICE, P_SOUS_EXTRUSION_A_PRIORI
 
 
@@ -26,7 +27,7 @@ def apprendre_tables(chemin: str, lissage: int = 1) -> tuple[float, dict[str, tu
 
 
 if __name__ == "__main__":
-    p_s, p_indice = apprendre_tables("population_3d/verite.csv", lissage=0)
+    p_s, p_indice = apprendre_tables(Path(__file__).parent / "population_3d" / "verite.csv", lissage=0)
     print(f"P(S=1) : appris {p_s:.1%}   vrai {P_SOUS_EXTRUSION_A_PRIORI:.1%}")
     for nom in P_INDICE:
         appris, vrai = p_indice[nom], P_INDICE[nom]

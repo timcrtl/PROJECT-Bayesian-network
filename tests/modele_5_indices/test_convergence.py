@@ -9,10 +9,10 @@ from random import Random
 
 import pytest
 
-from prb import convergence_gibbs as simple
-from prb import convergence_gibbs_general as general
-from prb.gibbs_simplified import gibbs
-from prb.inference import probabilite_exacte
+from prb.modele_5_indices import convergence_gibbs as simple
+from prb.modele_5_indices import convergence_gibbs_general as general
+from prb.modele_5_indices.gibbs_simplified import gibbs
+from prb.modele_5_indices.inference import probabilite_exacte
 
 
 # --- convergence_gibbs.py (version pas à pas, une seule requête) ---

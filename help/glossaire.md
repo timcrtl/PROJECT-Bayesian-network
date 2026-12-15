@@ -1,6 +1,6 @@
 # Glossaire du projet
 
-Ce fichier explique chaque nom qu’on rencontre dans le code de `src/prb/`.
+Ce fichier explique chaque nom qu’on rencontre dans le code de `src/prb/` (surtout `src/prb/modele_5_indices/`).
 Les commandes pour lancer les programmes sont dans [`commandes.txt`](commandes.txt).
 
 ---
@@ -92,7 +92,7 @@ Renvoie, pour chaque pièce, sa ligne complète et sa ligne observée.
 | `seed` | Graine du hasard (même graine = mêmes pièces) |
 | `missing_rate` | Probabilité de masquer chaque indice dans `observations.csv` |
 
-### Fichiers produits (exemple : `population_3d/`)
+### Fichiers produits (exemple : `src/prb/modele_5_indices/population_3d/`)
 
 | Fichier | Colonnes | Sert à |
 | --- | --- | --- |
@@ -309,7 +309,7 @@ sur un seul tirage chanceux ou malchanceux.
 - Le lissage protège les **petits** échantillons : plus de 0 % ou de 100 %, plus d'échec.
 - À partir de 1 000 pièces, le lissage ne change plus rien de visible. On garde `lissage=1` par défaut.
 
-### Les figures (dossier `PROJECT/figures/`)
+### Les figures (dossier `src/prb/modele_5_indices/figures/`)
 
 **`apprentissage_ecart.png` : l'erreur diminue-t-elle comme prévu ?**
 - Axe horizontal : nombre de pièces pour apprendre. Axe vertical : écart moyen (comme dans le tableau).

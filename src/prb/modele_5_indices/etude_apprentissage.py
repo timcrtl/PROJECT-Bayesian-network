@@ -16,7 +16,7 @@ TAILLES_NUAGE = [100, 1000]                  # tailles montrées dans la figure 
 LISSAGES = [0, 1]
 REPETITIONS = 30
 NOMS = ["S", *P_INDICE]
-DOSSIER_FIGURES = Path(__file__).resolve().parents[2] / "figures"
+DOSSIER_FIGURES = Path(__file__).resolve().parent / "figures"
 COULEURS = {0: "#2a78d6", 1: "#eb6834"}      # bleu = sans lissage, orange = avec lissage
 
 

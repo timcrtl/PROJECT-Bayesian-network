@@ -38,8 +38,23 @@ flowchart TD
 Les six variables sont binaires (0 = non, 1 = oui). Le modèle suppose que les
 cinq indices sont indépendants les uns des autres une fois que l’on sait si le
 défaut est présent. Un indice non mesuré est simplement laissé inconnu.
-Le [graphe](docs/pilotage/GRAPH.md) et les
-[tables de probabilités](docs/pilotage/CPT.md) détaillent le modèle.
+Le [graphe](src/prb/modele_5_indices/README.md) et les
+[tables de probabilités](src/prb/modele_5_indices/CPT.md) détaillent le modèle.
+
+### Les trois modèles
+
+Chaque modèle a son dossier dans `src/prb/`, qui regroupe son code, ses
+explications (`README.md`) et ses tables de probabilités (`CPT.md`). Ses
+tests sont dans le dossier de même nom sous `tests/`.
+
+| Dossier | Structure | État |
+| --- | --- | --- |
+| [`src/prb/modele_5_indices/`](src/prb/modele_5_indices/README.md) | S → E, M, T, D, F (V inversé) : le modèle principal, décrit ci-dessus | Terminé |
+| [`src/prb/modele_diamant/`](src/prb/modele_diamant/README.md) | Filament humide H → S et A → fléchissement F | Calcul exact, Gibbs et comptage faits ; apprentissage à faire |
+| [`src/prb/modele_x/`](src/prb/modele_x/README.md) | Bobine et vibrations → défaut → alerte machine et essai sous charge | Pas encore codé |
+
+`src/prb/commun.py` contient l'estimation par comptage, qui ne dépend
+d'aucun réseau et sert aux trois modèles.
 
 ### Démarche
 
@@ -59,11 +74,11 @@ Le [graphe](docs/pilotage/GRAPH.md) et les
 | --- | --- |
 | 1. Inférence exacte | Faite et testée : concorde avec une énumération complète de la loi jointe sur les 243 combinaisons d’indices observés ou inconnus |
 | 2. Échantillonnage de Gibbs | Fait : S et les indices inconnus sont retirés à tour de rôle. Sur 40 chaînes, l’erreur décroît en 1/√n (environ 1,2 point pour 1 000 tours). Validé aussi par comptage dans une population de 200 000 pièces (`comptage.py`) |
-| 3. Population fictive | Faite (`population_3d/`, 1 000 pièces, 30 % d’indices masqués) |
+| 3. Population fictive | Faite (`src/prb/modele_5_indices/population_3d/`, 1 000 pièces, 30 % d’indices masqués) |
 | 4. Apprentissage | Fait sur pièces complètes (S connu), par comptage avec lissage de Laplace. Reste à faire sur `observations.csv`, où S est caché (EM ou Gibbs) |
 | 5. Évaluation et décision | Décision faite (`decision.py`) : seuils 5 % et 80 %, tirés de coûts fictifs. Démonstration de bout en bout (`demo.py`) : apprentissage sur une population, décision sur une population de contrôle indépendante. Programme d'aide à la décision pour l'opérateur (`aide_decision.py`) |
 
-Les 90 tests passent (`uv run pytest`).
+Les 104 tests passent (`uv run pytest`), diamant compris.
 
 ### Utilisation
 
@@ -71,40 +86,43 @@ Le projet utilise [uv](https://docs.astral.sh/uv/) et Python 3.14.
 
 ```bash
 # Aide à la décision : l'opérateur indique les indices relevés sur sa pièce
-uv run python -m prb.aide_decision
-uv run python -m prb.aide_decision --indices E=1,M=0
-uv run python -m prb.aide_decision --tables population_3d/verite.csv   # tables apprises
+uv run python -m prb.modele_5_indices.aide_decision
+uv run python -m prb.modele_5_indices.aide_decision --indices E=1,M=0
+uv run python -m prb.modele_5_indices.aide_decision --tables src/prb/modele_5_indices/population_3d/verite.csv   # tables apprises
 
 # Exemples d’inférence exacte
-uv run python -m prb.inference
+uv run python -m prb.modele_5_indices.inference
 
 # Gibbs comparé au calcul exact sur quelques requêtes
-uv run python -m prb.gibbs_simplified
+uv run python -m prb.modele_5_indices.gibbs_simplified
 
 # Calcul exact, comptage dans une population générée et Gibbs, côte à côte
-uv run python -m prb.comptage
+uv run python -m prb.modele_5_indices.comptage
 
-# Étude de convergence de Gibbs (tableau et graphiques dans figures/)
-uv run python -m prb.convergence_gibbs_general
+# Étude de convergence de Gibbs (tableau et graphiques dans src/prb/modele_5_indices/figures/)
+uv run python -m prb.modele_5_indices.convergence_gibbs_general
 
-# Apprentissage des tables sur population_3d/verite.csv
-uv run python -m prb.apprentissage
+# Apprentissage des tables sur src/prb/modele_5_indices/population_3d/verite.csv
+uv run python -m prb.modele_5_indices.apprentissage
 
 # Effet de la taille de la population et du lissage (tableau et graphiques)
-uv run python -m prb.etude_apprentissage
+uv run python -m prb.modele_5_indices.etude_apprentissage
 
 # Règle de décision : seuils, exemples et bilan sur la production
-uv run python -m prb.decision
+uv run python -m prb.modele_5_indices.decision
 
 # Démonstration de bout en bout : apprendre, inférer, décider, compter les erreurs
-uv run python -m prb.demo
-uv run python -m prb.demo --apprentissage 100 --taux-manquants 0.2
+uv run python -m prb.modele_5_indices.demo
+uv run python -m prb.modele_5_indices.demo --apprentissage 100 --taux-manquants 0.2
+
+# Modèle en diamant : exact, comptage et Gibbs côte à côte
+uv run python -m prb.modele_diamant.diamant
 
 # Lancer les tests
 uv run pytest
 
 # Générer 1 000 pièces dont chaque indice est masqué avec une probabilité de 30 %
-uv run python -m prb.piece_generator population --taille 1000 --graine 42 --taux-manquants 0.3
+uv run python -m prb.modele_5_indices.piece_generator population --taille 1000 --graine 42 --taux-manquants 0.3
 ```
 
 Le dossier de sortie ne doit pas exister. Il contient `verite.csv` (défaut et
@@ -114,16 +132,13 @@ indices) et `observations.csv` (indices seulement, valeurs manquantes vides).
 
 | Chemin | Rôle |
 | --- | --- |
-| `src/prb/piece_generator.py` | Réseau générateur de la population fictive |
-| `src/prb/inference.py` | Inférence exacte : P(S \| indices) et toute probabilité du réseau |
-| `src/prb/gibbs_simplified.py` | Échantillonnage de Gibbs |
-| `src/prb/convergence_gibbs.py`, `convergence_gibbs_general.py` | Étude de convergence de Gibbs face au calcul exact |
-| `src/prb/apprentissage.py` | Apprentissage des tables par comptage |
-| `src/prb/etude_apprentissage.py` | Effet de la taille de la population et du lissage |
-| `tests/` | Tests de l’inférence, de Gibbs et des études de convergence |
-| `figures/` | Graphiques produits par les deux études |
-| `population_3d/` | Exemple de population générée |
-| `docs/pilotage/` | Graphe, tables de probabilités, rôle des programmes (`CODES.md`) et planning |
+| `src/prb/modele_5_indices/` | Modèle à cinq indices : code, `README.md` (graphe et décision), `CPT.md`, `CODES.md` (rôle de chaque programme), `figures/`, `population_3d/` |
+| `src/prb/modele_diamant/` | Modèle en diamant : `diamant.py`, `README.md`, `CPT.md` |
+| `src/prb/modele_x/` | Modèle en X : fiche de départ, code à écrire |
+| `src/prb/commun.py` | Estimation par comptage, commune aux trois modèles |
+| `tests/` | Un dossier de tests par modèle |
+| `docs/pilotage/` | Planning |
+| `archives_maternite/` | Anciens scripts du cadrage maternité, non suivis par Git |
 | `help/` | Glossaire des noms du code et aide-mémoire des commandes |
 
 Le rendu final comprendra ce prototype reproductible et un **rapport
@@ -156,8 +171,8 @@ to a synthetic population drawn from a generator network, to learning the
 conditional probability tables by counting, and finally to evaluation and
 decision thresholds. Exact inference, Gibbs sampling (with a convergence
 study), the generator and learning from complete data are implemented and
-tested, as are the decision thresholds, an end-to-end demo (`prb.demo`) and
-an interactive decision aid for the operator (`prb.aide_decision`).
+tested, as are the decision thresholds, an end-to-end demo (`prb.modele_5_indices.demo`) and
+an interactive decision aid for the operator (`prb.modele_5_indices.aide_decision`).
 Learning with the defect hidden is still to do. See the French section above for commands.
 
 The final submission will include this reproducible prototype and a

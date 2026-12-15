@@ -1,6 +1,6 @@
 # Ce que fait chaque programme
 
-Ce document explique simplement le rôle des programmes de `src/prb/` :
+Ce document explique simplement le rôle des programmes de ce dossier (`src/prb/modele_5_indices/`) :
 `piece_generator.py`, `inference.py`, `gibbs_simplified.py` (avec ses études
 de convergence) et `apprentissage.py` (avec son étude). Il s'adresse à
 quelqu'un qui découvre les réseaux bayésiens. Mise à jour du 8 décembre 2026.
@@ -87,7 +87,7 @@ L'option `--graine` rend le tirage reproductible : la même graine redonne
 exactement la même population.
 
 ```bash
-uv run python -m prb.piece_generator population --taille 1000 --graine 42 --taux-manquants 0.3
+uv run python -m prb.modele_5_indices.piece_generator population --taille 1000 --graine 42 --taux-manquants 0.3
 ```
 
 ## 2. `inference.py` : calculer la probabilité du défaut
@@ -127,13 +127,13 @@ indépendants une fois S connu).
 | Les cinq à 0 | environ 0,04 % |
 
 Le résultat est **exact** : c'est la référence à laquelle on compare les
-autres méthodes. Les tests de `tests/test_inference.py` le vérifient.
+autres méthodes. Les tests de `tests/modele_5_indices/test_inference.py` le vérifient.
 
 La fonction accepte aussi d'autres tables que celles du générateur : elle
 pourra servir telle quelle avec des tables apprises à partir des données.
 
 ```bash
-uv run python -m prb.inference
+uv run python -m prb.modele_5_indices.inference
 ```
 
 ## 3. `gibbs_simplified.py` : retrouver la probabilité en tirant au sort
@@ -159,7 +159,7 @@ fonction accepte aussi des requêtes sur un indice (P(T = 1 | E = 1, M = 1))
 ou sur plusieurs variables à la fois.
 
 ```bash
-uv run python -m prb.gibbs_simplified
+uv run python -m prb.modele_5_indices.gibbs_simplified
 ```
 
 ### Vérification de la convergence
@@ -171,7 +171,7 @@ environ 1,2 point pour 1 000 tours, trois fois moins pour dix fois plus de
 tours. Les graphiques sont dans `figures/convergence_gibbs_*.png`.
 
 ```bash
-uv run python -m prb.convergence_gibbs_general
+uv run python -m prb.modele_5_indices.convergence_gibbs_general
 ```
 
 ### Vérification par comptage dans une population
@@ -193,11 +193,11 @@ incompatibles sont jetées. Avec les cinq indices observés, il n'en reste que
 | P(S=1, T=1 \| F=1) | 21,88 % | 22,04 % | 33 049 | 22,59 % |
 
 ```bash
-uv run python -m prb.comptage
+uv run python -m prb.modele_5_indices.comptage
 ```
 
 `calculs.py` refait plusieurs de ces probabilités formule par formule, comme
-on le ferait à la main ; `tests/test_calculs.py` vérifie chaque valeur contre
+on le ferait à la main ; `tests/modele_5_indices/test_calculs.py` vérifie chaque valeur contre
 le calcul exact.
 
 Ici, Gibbs n'apporte rien de plus que le calcul exact, qui est instantané sur
@@ -222,11 +222,11 @@ qu'une probabilité apprise vaille exactement 0 % ou 100 % sur un petit
 10 000 pièces. L'écart moyen aux vraies tables passe d'environ 12 points
 (50 pièces) à moins de 1 point (10 000 pièces), toujours en 1/√n. Le lissage
 n'est utile qu'en dessous d'environ 500 pièces. Les graphiques sont dans
-`figures/apprentissage_*.png` et le détail dans `help/glossaire.md`.
+`figures/apprentissage_*.png` et le détail dans `help/glossaire.md` (à la racine de `PROJECT`).
 
 ```bash
-uv run python -m prb.apprentissage
-uv run python -m prb.etude_apprentissage
+uv run python -m prb.modele_5_indices.apprentissage
+uv run python -m prb.modele_5_indices.etude_apprentissage
 ```
 
 ### Quand S est caché (à faire)
@@ -278,9 +278,9 @@ prendrait s'il était mesuré, et la probabilité que cette mesure change la
 décision, ce qui indique la mesure à faire en priorité.
 
 ```bash
-uv run python -m prb.aide_decision                    # questions une à une
-uv run python -m prb.aide_decision --indices E=1,M=0  # réponse directe
-uv run python -m prb.aide_decision --tables population_3d/verite.csv
+uv run python -m prb.modele_5_indices.aide_decision                    # questions une à une
+uv run python -m prb.modele_5_indices.aide_decision --indices E=1,M=0  # réponse directe
+uv run python -m prb.modele_5_indices.aide_decision --tables src/prb/modele_5_indices/population_3d/verite.csv
 ```
 
 ## 6. `demo.py` : la chaîne complète sur des populations
@@ -291,6 +291,6 @@ population, contrôle 10 000 autres pièces et compare les actions au vrai
 0,189 contrôle par pièce, contre 0,177 avec les vraies tables.
 
 ```bash
-uv run python -m prb.demo
-uv run python -m prb.demo --apprentissage 100 --taux-manquants 0.2
+uv run python -m prb.modele_5_indices.demo
+uv run python -m prb.modele_5_indices.demo --apprentissage 100 --taux-manquants 0.2
 ```

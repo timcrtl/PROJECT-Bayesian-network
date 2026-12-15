@@ -9,9 +9,9 @@ oui, non ou inconnu (non mesuré). Le programme répond :
     mesuré, afin de savoir quelle mesure faire en priorité.
 
 Utilisation :
-  uv run -m prb.aide_decision                    # questions une à une
-  uv run -m prb.aide_decision --indices E=1,M=0  # réponse directe
-  uv run -m prb.aide_decision --tables population_3d/verite.csv
+  uv run -m prb.modele_5_indices.aide_decision                    # questions une à une
+  uv run -m prb.modele_5_indices.aide_decision --indices E=1,M=0  # réponse directe
+  uv run -m prb.modele_5_indices.aide_decision --tables src/prb/modele_5_indices/population_3d/verite.csv
                                                  # tables apprises sur des pièces
 """
 

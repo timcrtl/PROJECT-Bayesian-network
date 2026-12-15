@@ -30,7 +30,7 @@ marginalisé en sommant sur ses deux états possibles.
 
 La règle de décision utilise la probabilité de sous-extrusion calculée à
 partir des observations disponibles. Proposition du 9 décembre 2026
-(`src/prb/decision.py`) : **seuil bas 5 %, seuil haut 80 %**.
+(`decision.py`, dans ce dossier) : **seuil bas 5 %, seuil haut 80 %**.
 
 Les seuils découlent de trois coûts fictifs, exprimés en contrôles de
 confirmation : un contrôle coûte 1, une bonne pièce écartée 5, une pièce

@@ -41,8 +41,8 @@ gantt
     Relectures croisées et notes                       :relectures, 2027-01-20, 2027-01-31
 ```
 
-Le [graphe](GRAPH.md) décrit le diagnostic et les trois actions possibles.
-Les [CPT](CPT.md) servent de référence pour simuler les pièces et vérifier
+Le [graphe](../../src/prb/modele_5_indices/README.md) décrit le diagnostic et les trois actions possibles.
+Les [CPT](../../src/prb/modele_5_indices/CPT.md) servent de référence pour simuler les pièces et vérifier
 l’apprentissage. Gibbs est implémenté et comparé au calcul exact.
 L’apprentissage est fait sur pièces complètes. L’apprentissage avec
 observations manquantes viendra après les structures pédagogiques, si le temps

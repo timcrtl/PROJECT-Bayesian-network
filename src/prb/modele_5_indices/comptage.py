@@ -9,11 +9,11 @@ que Gibbs, car on jette toutes les pièces incompatibles avec les observations,
 mais cela ne dépend que du générateur. On s'en sert donc pour juger Gibbs sur
 des réseaux trop grands pour un calcul à la main.
 
-`estimer_par_comptage` ne connaît pas le réseau : elle marche pour toute liste
+`estimer_par_comptage` (dans `prb.commun`) ne connaît pas le réseau : elle marche pour toute liste
 de dictionnaires {variable: valeur}, donc aussi pour les structures suivantes.
 """
-from math import sqrt
 from random import Random
+from ..commun import erreur_type, estimer_par_comptage
 from .gibbs_simplified import gibbs
 from .inference import probabilite_exacte
 from .piece_generator import P_INDICE, generate_pieces
@@ -26,25 +26,6 @@ CAS = [
     ("P(T=1 | E=1, M=1)", {"T": 1}, {"E": 1, "M": 1}),
     ("P(S=1, T=1 | F=1)", {"S": 1, "T": 1}, {"F": 1}),
 ]
-
-
-def estimer_par_comptage(
-    requete: dict[str, int], observations: dict[str, int], pieces: list[dict[str, int]]
-) -> tuple[float | None, int]:
-    """Renvoie (estimation de P(requete | observations), nombre de pièces compatibles).
-
-    L'estimation vaut None si aucune pièce ne présente les observations.
-    """
-    compatibles = [p for p in pieces if all(p[v] == x for v, x in observations.items())]
-    if not compatibles:
-        return None, 0
-    favorables = sum(all(p[v] == x for v, x in requete.items()) for p in compatibles)
-    return favorables / len(compatibles), len(compatibles)
-
-
-def erreur_type(p: float, n: int) -> float:
-    """Écart-type du hasard d'une proportion estimée sur n pièces : racine(p(1 − p) / n)."""
-    return sqrt(p * (1 - p) / n) if n else float("inf")
 
 
 def population_complete(taille: int, graine: int) -> list[dict[str, int]]:

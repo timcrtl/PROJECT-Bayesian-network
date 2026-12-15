@@ -20,7 +20,7 @@ CAS = [
 LONGUEURS = [1_000, 3_000, 10_000, 30_000, 100_000]
 GRAINES = list(range(40))
 BURN_IN = 100
-DOSSIER_FIGURES = Path(__file__).resolve().parents[2] / "figures"
+DOSSIER_FIGURES = Path(__file__).resolve().parent / "figures"
 
 
 def estimations(requete, observations, n_iterations, graines, burn_in):

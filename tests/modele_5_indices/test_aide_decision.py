@@ -2,8 +2,8 @@
 
 import pytest
 
-from prb.aide_decision import analyser, facteur, lire_indices, rapport
-from prb.decision import ACCEPTER, APPROFONDIR, ECARTER
+from prb.modele_5_indices.aide_decision import analyser, facteur, lire_indices, rapport
+from prb.modele_5_indices.decision import ACCEPTER, APPROFONDIR, ECARTER
 
 
 def test_valeurs_de_reference():

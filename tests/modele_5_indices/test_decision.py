@@ -2,7 +2,7 @@
 
 import pytest
 
-from prb.decision import (
+from prb.modele_5_indices.decision import (
     ACCEPTER, APPROFONDIR, ECARTER, SEUIL_BAS, SEUIL_HAUT,
     bilan_production, decider, decider_piece, seuils_depuis_couts,
 )
@@ -19,7 +19,7 @@ def test_seuils_par_defaut():
      (0.80, ECARTER), (1.0, ECARTER)],
 )
 def test_bornes(p, attendu):
-    # Seuil bas inclus dans « approfondir », seuil haut inclus dans « écarter » (GRAPH.md).
+    # Seuil bas inclus dans « approfondir », seuil haut inclus dans « écarter » (src/prb/modele_5_indices/README.md).
     assert decider(p, 0.05, 0.80) == attendu
 
 

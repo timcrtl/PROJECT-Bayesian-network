@@ -4,9 +4,10 @@ from random import Random
 
 import pytest
 
-from prb.comptage import CAS, erreur_type, estimer_par_comptage, population_complete
-from prb.gibbs_simplified import gibbs
-from prb.inference import probabilite_exacte
+from prb.commun import erreur_type, estimer_par_comptage
+from prb.modele_5_indices.comptage import CAS, population_complete
+from prb.modele_5_indices.gibbs_simplified import gibbs
+from prb.modele_5_indices.inference import probabilite_exacte
 
 
 def test_comptage_a_la_main():

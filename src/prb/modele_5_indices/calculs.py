@@ -2,7 +2,7 @@
 
 Chaque probabilité est écrite avec la règle de Bayes et l'indépendance des
 indices sachant S, sans boucle ni fonction générique. Les tables viennent du
-générateur. `tests/test_calculs.py` compare chaque valeur au calcul exact
+générateur. `tests/modele_5_indices/test_calculs.py` compare chaque valeur au calcul exact
 par énumération (`inference.probabilite_exacte`).
 """
 from .piece_generator import P_INDICE, P_SOUS_EXTRUSION_A_PRIORI

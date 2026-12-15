@@ -8,3 +8,5 @@ maternite_3v.py
 src/prb/10v.py
 src/prb/maternite_3v.py
 src/prb/joint_distribution.py
+# Scripts du cadrage maternité abandonné, conservés en local seulement
+archives_maternite/

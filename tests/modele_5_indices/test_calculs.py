@@ -2,8 +2,8 @@
 
 import pytest
 
-from prb import calculs
-from prb.inference import probabilite_exacte
+from prb.modele_5_indices import calculs
+from prb.modele_5_indices.inference import probabilite_exacte
 
 TOUS_OUI = {n: 1 for n in "EMTDF"}
 TOUS_NON = {n: 0 for n in "EMTDF"}

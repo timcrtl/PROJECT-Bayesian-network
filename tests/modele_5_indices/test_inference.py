@@ -4,8 +4,8 @@ from itertools import product
 
 import pytest
 
-from prb.inference import p_sous_extrusion_sachant
-from prb.piece_generator import P_INDICE, P_SOUS_EXTRUSION_A_PRIORI
+from prb.modele_5_indices.inference import p_sous_extrusion_sachant
+from prb.modele_5_indices.piece_generator import P_INDICE, P_SOUS_EXTRUSION_A_PRIORI
 
 
 def par_enumeration(observations, p_s=P_SOUS_EXTRUSION_A_PRIORI, p_indice=P_INDICE):
@@ -26,7 +26,7 @@ def par_enumeration(observations, p_s=P_SOUS_EXTRUSION_A_PRIORI, p_indice=P_INDI
 
 @pytest.mark.parametrize(
     ("observations", "attendu"),
-    [  # valeurs de docs/pilotage/CPT.md, arrondies à 0,1 point
+    [  # valeurs de src/prb/modele_5_indices/CPT.md, arrondies à 0,1 point
         ({"E": 1}, 0.449),
         ({"E": 1, "M": 1}, 0.867),
         ({"E": 0, "M": 1}, 0.159),

@@ -47,7 +47,7 @@ SEUIL_BAS, SEUIL_HAUT = seuils_depuis_couts()   # 5 % et 80 %
 
 
 def decider(p: float, seuil_bas: float = SEUIL_BAS, seuil_haut: float = SEUIL_HAUT) -> str:
-    """Applique la règle à deux seuils de GRAPH.md à p = P(S=1 | observations)."""
+    """Applique la règle à deux seuils du README.md de ce dossier à p = P(S=1 | observations)."""
     if not 0 <= p <= 1:
         raise ValueError(f"p doit être entre 0 et 1, mais a été {p}")
     if not 0 <= seuil_bas < seuil_haut <= 1:
