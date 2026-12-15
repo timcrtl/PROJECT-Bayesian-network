@@ -20,7 +20,6 @@ loi jointe et calcul exact, échantillonnage de Gibbs. Le comptage réutilise
 from collections.abc import Iterator
 from itertools import product
 from random import Random
-
 from ..commun import erreur_type, estimer_par_comptage
 
 VARIABLES = ("H", "S", "A", "F")  # ordre topologique : parents avant enfants
@@ -34,6 +33,10 @@ P_F_SACHANT_S_A = {                  # P(F=1 | S=s, A=a), clé (s, a)
     (0, 1): 0.70,
     (1, 1): 0.95,
 }
+
+# Les quatre tables réunies : c'est le format attendu par les fonctions qui
+# acceptent d'autres tables (par exemple apprises par comptage).
+TABLES_REFERENCE = {"H": P_HUMIDE, "S": P_S_SACHANT_H, "A": P_A_SACHANT_H, "F": P_F_SACHANT_S_A}
 
 # Configurations remarquables : (libellé, requête, observations).
 # Elles vont par paires : on ajoute une observation et on regarde ce qui bouge.
@@ -54,13 +57,13 @@ def _bernoulli(p_un: float, valeur: int) -> float:
     return p_un if valeur == 1 else 1 - p_un
 
 
-def proba_jointe(h: int, s: int, a: int, f: int) -> float:
+def proba_jointe(h: int, s: int, a: int, f: int, tables: dict = TABLES_REFERENCE) -> float:
     """P(H=h, S=s, A=a, F=f) = P(h) · P(s | h) · P(a | h) · P(f | s, a)."""
     return (
-        _bernoulli(P_HUMIDE, h)
-        * _bernoulli(P_S_SACHANT_H[h], s)
-        * _bernoulli(P_A_SACHANT_H[h], a)
-        * _bernoulli(P_F_SACHANT_S_A[(s, a)], f)
+        _bernoulli(tables["H"], h)
+        * _bernoulli(tables["S"][h], s)
+        * _bernoulli(tables["A"][h], a)
+        * _bernoulli(tables["F"][(s, a)], f)
     )
 
 
@@ -72,7 +75,9 @@ def _verifie(affectation: dict[str, int]) -> None:
             raise ValueError(f"La variable {nom} doit valoir 0 ou 1, et non {valeur}")
 
 
-def probabilite_exacte(requete: dict[str, int], observations: dict[str, int]) -> float:
+def probabilite_exacte(
+    requete: dict[str, int], observations: dict[str, int], tables: dict = TABLES_REFERENCE
+) -> float:
     """Calcule P(requete | observations) en additionnant la loi jointe sur 2^4 = 16 cas."""
     _verifie(requete)
     _verifie(observations)
@@ -81,7 +86,7 @@ def probabilite_exacte(requete: dict[str, int], observations: dict[str, int]) ->
         config = dict(zip(VARIABLES, valeurs))
         if any(config[v] != x for v, x in observations.items()):
             continue  # incompatible avec ce qu'on sait
-        p = proba_jointe(*valeurs)
+        p = proba_jointe(*valeurs, tables)
         denominateur += p
         if all(config[v] == x for v, x in requete.items()):
             numerateur += p
@@ -109,6 +114,7 @@ def gibbs(
     n_iterations: int,
     burn_in: int,
     rng: Random,
+    tables: dict = TABLES_REFERENCE,
 ) -> float:
     """Estime P(requete | observations) par échantillonnage de Gibbs.
 
@@ -118,7 +124,7 @@ def gibbs(
     couverture de Markov) changent, les autres se simplifient.
     """
     _verifie(requete)
-    probabilite_exacte({}, observations)  # lève une erreur si les observations sont impossibles
+    probabilite_exacte({}, observations, tables)  # lève une erreur si les observations sont impossibles
     inconnues = [v for v in VARIABLES if v not in observations]
     etat = {**{v: 0 for v in inconnues}, **observations}  # départ arbitraire
 
@@ -126,9 +132,9 @@ def gibbs(
     for t in range(n_iterations):
         for nom in inconnues:
             etat[nom] = 1
-            p1 = proba_jointe(*(etat[v] for v in VARIABLES))
+            p1 = proba_jointe(*(etat[v] for v in VARIABLES), tables)
             etat[nom] = 0
-            p0 = proba_jointe(*(etat[v] for v in VARIABLES))
+            p0 = proba_jointe(*(etat[v] for v in VARIABLES), tables)
             etat[nom] = int(rng.random() * (p0 + p1) < p1)
         if t >= burn_in and all(etat[v] == x for v, x in requete.items()):
             compteur += 1

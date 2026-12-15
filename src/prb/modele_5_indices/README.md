@@ -44,3 +44,11 @@ supposé révéler le défaut à coup sûr ; sa nature concrète reste à préci
 | Sous le seuil bas | Accepter la pièce au titre de ce contrôle |
 | Du seuil bas inclus au seuil haut exclu | Approfondir le contrôle |
 | Au seuil haut ou au-dessus | Écarter la pièce du lot |
+
+**Règle commune à tous les modèles** (décision du 15 décembre 2026). La
+probabilité jugée est toujours celle que la pièce présente **au moins un
+défaut**. Ici, la sous-extrusion est le seul défaut du réseau : la
+probabilité de défaut est donc P(S | indices). Dans le diamant, il y a deux
+défauts, et on juge P(S ou A | observations). Les seuils, les coûts et la
+fonction `decider` sont les mêmes partout : le diamant les importe de
+`decision.py`.

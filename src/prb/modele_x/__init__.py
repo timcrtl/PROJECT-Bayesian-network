@@ -1,1 +1,1 @@
-"""Modèle en X : deux causes → défaut → deux détecteurs. Pas encore codé, voir README.md."""
+"""Modèle en X : B, V → P → M, E. Voir README.md."""

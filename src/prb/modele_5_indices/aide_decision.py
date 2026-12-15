@@ -14,7 +14,6 @@ Utilisation :
   uv run -m prb.modele_5_indices.aide_decision --tables src/prb/modele_5_indices/population_3d/verite.csv
                                                  # tables apprises sur des pièces
 """
-
 import argparse
 import sys
 from .apprentissage import apprendre_tables

@@ -11,7 +11,16 @@ uv run -m prb.modele_5_indices.etude_apprentissage            # effet de la tail
 uv run -m prb.modele_5_indices.decision                       # seuils, exemples de décision, bilan sur la production
 uv run -m prb.modele_5_indices.demo                           # bout en bout : apprendre, inférer, décider, bilan des erreurs
 uv run -m prb.modele_5_indices.demo --apprentissage 100 --taux-manquants 0.2   # options : tailles, graine, masquage, lissage
+uv run -m prb.modele_5_indices.demo_gibbs                     # même démo, pièces jugées aussi par Gibbs (100/1000/5000 tours)
+uv run -m prb.modele_5_indices.demo_gibbs --tours 100 1000 --taux-manquants 0.2
 uv run -m prb.modele_5_indices.piece_generator population --taille 1000 --graine 42 --taux-manquants 0.3
                                              # nouvelle population (dossier de sortie inexistant)
 uv run pytest                                # lancer les tests
 uv run -m prb.modele_diamant.diamant          # modèle en diamant : exact, comptage et Gibbs
+uv run -m prb.modele_diamant.aide_decision_comptage   # AIDE À LA DÉCISION diamant, tables apprises par comptage
+uv run -m prb.modele_diamant.aide_decision_comptage --observations F=1 --taille 500   # réponse directe
+uv run -m prb.modele_diamant.aide_decision_gibbs      # AIDE À LA DÉCISION diamant, probabilités estimées par Gibbs
+uv run -m prb.modele_diamant.aide_decision_gibbs --observations F=1,H=0 --comparer    # avec le calcul exact à côté
+uv run -m prb.modele_x.x                     # modèle en X : exact, comptage et Gibbs
+uv run -m prb.modele_x.aide_decision_comptage        # AIDE À LA DÉCISION X, tables apprises par comptage
+uv run -m prb.modele_x.aide_decision_gibbs --observations M=1,V=1 --comparer         # X, Gibbs avec le calcul exact à côté

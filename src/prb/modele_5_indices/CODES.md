@@ -294,3 +294,28 @@ population, contrôle 10 000 autres pièces et compare les actions au vrai
 uv run python -m prb.modele_5_indices.demo
 uv run python -m prb.modele_5_indices.demo --apprentissage 100 --taux-manquants 0.2
 ```
+
+`demo.py` juge les pièces par le **calcul exact** (règle de Bayes), pas par
+Gibbs. `demo_gibbs.py` refait la même chaîne, mais juge chaque pièce deux
+fois avec les mêmes tables apprises : par le calcul exact, puis par une
+chaîne de Gibbs propre à la pièce. Il compare plusieurs longueurs de chaîne
+(2 000 pièces, graine 42) :
+
+| Tours | Écart moyen | Écart max | Décisions changées | Coût Gibbs | Coût exact | Durée |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 0,63 % | 14,7 % | 15 (0,8 %) | 0,166 | 0,175 | 0,4 s |
+| 1 000 | 0,20 % | 3,9 % | 0 | 0,175 | 0,175 | 3,5 s |
+| 5 000 | 0,09 % | 1,6 % | 0 | 0,175 | 0,175 | 17,6 s |
+
+Avec 100 tours, Gibbs change 15 décisions, autant vers « accepter » que vers
+« approfondir », sur des pièces proches d'un seuil. Le coût un peu plus bas
+de cette ligne vient du hasard, pas d'une meilleure méthode. Avec 20 %
+d'indices masqués, les pièces ambiguës sont plus nombreuses : 67 décisions
+changent à 100 tours, et encore 15 à 1 000 tours. Sur ce petit réseau, le
+calcul exact reste le bon choix pour l'outil : il est instantané et sans
+erreur.
+
+```bash
+uv run python -m prb.modele_5_indices.demo_gibbs
+uv run python -m prb.modele_5_indices.demo_gibbs --taux-manquants 0.2 --tours 100 1000
+```

@@ -50,8 +50,8 @@ tests sont dans le dossier de même nom sous `tests/`.
 | Dossier | Structure | État |
 | --- | --- | --- |
 | [`src/prb/modele_5_indices/`](src/prb/modele_5_indices/README.md) | S → E, M, T, D, F (V inversé) : le modèle principal, décrit ci-dessus | Terminé |
-| [`src/prb/modele_diamant/`](src/prb/modele_diamant/README.md) | Filament humide H → S et A → fléchissement F | Calcul exact, Gibbs et comptage faits ; apprentissage à faire |
-| [`src/prb/modele_x/`](src/prb/modele_x/README.md) | Bobine et vibrations → défaut → alerte machine et essai sous charge | Pas encore codé |
+| [`src/prb/modele_diamant/`](src/prb/modele_diamant/README.md) | Filament humide H → S et A → fléchissement F | Calcul exact, Gibbs, comptage, apprentissage et deux aides à la décision faits |
+| [`src/prb/modele_x/`](src/prb/modele_x/README.md) | Bobine B et vibrations V → pièce défectueuse P → alerte machine M et essai sous charge E | Calcul exact, Gibbs, comptage, apprentissage et deux aides à la décision faits |
 
 `src/prb/commun.py` contient l'estimation par comptage, qui ne dépend
 d'aucun réseau et sert aux trois modèles.
@@ -76,9 +76,9 @@ d'aucun réseau et sert aux trois modèles.
 | 2. Échantillonnage de Gibbs | Fait : S et les indices inconnus sont retirés à tour de rôle. Sur 40 chaînes, l’erreur décroît en 1/√n (environ 1,2 point pour 1 000 tours). Validé aussi par comptage dans une population de 200 000 pièces (`comptage.py`) |
 | 3. Population fictive | Faite (`src/prb/modele_5_indices/population_3d/`, 1 000 pièces, 30 % d’indices masqués) |
 | 4. Apprentissage | Fait sur pièces complètes (S connu), par comptage avec lissage de Laplace. Reste à faire sur `observations.csv`, où S est caché (EM ou Gibbs) |
-| 5. Évaluation et décision | Décision faite (`decision.py`) : seuils 5 % et 80 %, tirés de coûts fictifs. Démonstration de bout en bout (`demo.py`) : apprentissage sur une population, décision sur une population de contrôle indépendante. Programme d'aide à la décision pour l'opérateur (`aide_decision.py`) |
+| 5. Évaluation et décision | Décision faite (`decision.py`) : seuils 5 % et 80 %, tirés de coûts fictifs. Démonstration de bout en bout (`demo.py`, calcul exact) : apprentissage sur une population, décision sur une population de contrôle indépendante. Variante `demo_gibbs.py` : mêmes pièces jugées par Gibbs, décisions comparées. Programme d'aide à la décision pour l'opérateur (`aide_decision.py`) |
 
-Les 104 tests passent (`uv run pytest`), diamant compris.
+Les 154 tests passent (`uv run pytest`), diamant et X compris.
 
 ### Utilisation
 
@@ -115,8 +115,20 @@ uv run python -m prb.modele_5_indices.decision
 uv run python -m prb.modele_5_indices.demo
 uv run python -m prb.modele_5_indices.demo --apprentissage 100 --taux-manquants 0.2
 
+# Même démonstration, pièces jugées aussi par Gibbs (100, 1 000, 5 000 tours)
+uv run python -m prb.modele_5_indices.demo_gibbs
+
 # Modèle en diamant : exact, comptage et Gibbs côte à côte
 uv run python -m prb.modele_diamant.diamant
+
+# Modèle en diamant : aide à la décision, tables apprises par comptage ou Gibbs
+uv run python -m prb.modele_diamant.aide_decision_comptage --observations F=1
+uv run python -m prb.modele_diamant.aide_decision_gibbs --observations F=1,H=0 --comparer
+
+# Modèle en X : exact, comptage et Gibbs côte à côte, puis aides à la décision
+uv run python -m prb.modele_x.x
+uv run python -m prb.modele_x.aide_decision_comptage --observations M=1
+uv run python -m prb.modele_x.aide_decision_gibbs --observations M=1,V=1 --comparer
 
 # Lancer les tests
 uv run pytest
@@ -133,8 +145,8 @@ indices) et `observations.csv` (indices seulement, valeurs manquantes vides).
 | Chemin | Rôle |
 | --- | --- |
 | `src/prb/modele_5_indices/` | Modèle à cinq indices : code, `README.md` (graphe et décision), `CPT.md`, `CODES.md` (rôle de chaque programme), `figures/`, `population_3d/` |
-| `src/prb/modele_diamant/` | Modèle en diamant : `diamant.py`, `README.md`, `CPT.md` |
-| `src/prb/modele_x/` | Modèle en X : fiche de départ, code à écrire |
+| `src/prb/modele_diamant/` | Modèle en diamant : `diamant.py`, aides à la décision (`aide_decision_comptage.py`, `aide_decision_gibbs.py`, `aide_decision_commune.py`), `README.md`, `CPT.md` |
+| `src/prb/modele_x/` | Modèle en X : `x.py`, aides à la décision (`aide_decision_comptage.py`, `aide_decision_gibbs.py`, `aide_decision_commune.py`), `README.md`, `CPT.md` |
 | `src/prb/commun.py` | Estimation par comptage, commune aux trois modèles |
 | `tests/` | Un dossier de tests par modèle |
 | `docs/pilotage/` | Planning |

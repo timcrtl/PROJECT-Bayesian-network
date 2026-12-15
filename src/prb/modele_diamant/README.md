@@ -88,13 +88,65 @@ Le Gibbs du diamant tire donc chaque variable inconnue sachant **toutes** les
 autres, en calculant la loi jointe avec cette variable à 0, puis à 1, et en
 normalisant. Seuls les facteurs qui contiennent la variable (sa couverture
 de Markov) changent d'un cas à l'autre. Cette écriture marche pour n'importe
-quel réseau et pourra resservir pour la structure en X.
+quel réseau ; elle a été reprise telle quelle pour la structure en X
+(`../modele_x/x.py`).
+
+## Aide à la décision : deux versions
+
+Deux programmes pour l'opérateur, qui posent les mêmes questions et appliquent
+la même règle que le modèle à cinq indices (accepter sous 5 %, écarter à
+partir de 80 %, approfondir entre les deux). La pièce est jugée défectueuse si
+elle présente au moins un des deux défauts, comme dans tous les modèles
+(décision du 15 décembre 2026) :
+P(défaut) = P(S ou A) = 1 − P(S = absente, A = non). Sans rien mesurer, elle
+vaut 17,0 % : il faut approfondir.
+
+| Programme | D'où viennent les tables | Comment la probabilité est calculée |
+| --- | --- | --- |
+| `aide_decision_comptage.py` | Apprises par comptage sur une population générée (5 000 pièces par défaut, lissage 1) | Exactement, sur les 16 configurations, avec les tables apprises |
+| `aide_decision_gibbs.py` | Vraies tables (ou apprises avec `--apprendre N`) | Une chaîne de Gibbs par probabilité (20 000 tours par défaut) |
+
+Le code commun (questions, analyse, règle, affichage) est dans
+`aide_decision_commune.py`. Pour chaque variable non mesurée, le programme
+indique ce que deviendrait la décision si on la mesurait et à quelle
+fréquence la mesure ferait changer d'avis.
+
+**Différence avec le X.** Dans le X, le défaut P n'est jamais demandé à
+l'opérateur : le connaître réglerait la question. Ici, S et A restent parmi
+les variables que l'on peut relever (choix de l'utilisateur, 15 décembre
+2026). Relever S = présente ou A = oui donne aussitôt P(défaut) = 100 %, donc
+« écarter ». Une ligne « mesurer S » ou « mesurer A » se lit donc comme un
+contrôle de confirmation qui chercherait ce défaut précis : le programme
+indique à quelle fréquence ce contrôle ferait changer la décision.
+
+**Apprentissage par comptage.** Chaque table est une proportion :
+P(F = oui | S = s, A = a) est la part des pièces qui fléchissent parmi celles
+où S = s et A = a. La table de F a quatre lignes, une par couple de parents.
+Le couple « S et A présents » est rare (environ 2 % des pièces), donc c'est
+la ligne la moins précise. Sur 5 000 pièces, l'écart à la vraie table est
+d'environ un point.
+
+**Gibbs.** Une analyse lance une chaîne par probabilité affichée, soit une
+quinzaine de chaînes au plus, en moins d'une seconde. Avec `--comparer`, le
+programme affiche le calcul exact à côté. Exemple avec F = oui et H = non :
+Gibbs donne 59,1 %, le calcul exact 58,7 %, et la décision est la même
+(approfondir). Près d'un seuil, la décision peut changer d'une graine à
+l'autre.
+
+```bash
+uv run -m prb.modele_diamant.aide_decision_comptage --observations F=1
+uv run -m prb.modele_diamant.aide_decision_gibbs --observations F=1,H=0 --comparer
+```
 
 ## Limites et suites
 
 - Probabilités fictives, choisies pour être plausibles et faire apparaître
   les effets ci-dessus. Elles ne viennent pas de mesures.
-- L'apprentissage des tables par comptage n'est pas encore branché sur ce
-  réseau : il faudra estimer une table à deux parents pour F.
-- Prochaine structure : le X proposé par l'encadrant (bobine défectueuse et
-  vibrations → défaut → alerte machine et essai sous charge).
+- L'apprentissage par comptage suppose des pièces complètes : H, S et A
+  sont connus pour chaque pièce d'apprentissage. Avec des valeurs manquantes,
+  il faudra une autre méthode (EM ou Gibbs).
+- La règle de décision et ses coûts viennent du modèle à cinq indices. On
+  suppose qu'un défaut d'adhésion coûte autant qu'une sous-extrusion : une
+  pièce défectueuse acceptée coûte 20, quel que soit le défaut.
+- Structure suivante : le X proposé par l'encadrant, dans
+  [`../modele_x/`](../modele_x/README.md).

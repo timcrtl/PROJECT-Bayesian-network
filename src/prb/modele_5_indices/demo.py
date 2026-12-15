@@ -53,13 +53,19 @@ def evaluer(
     for s, observations in pieces:
         _, action = decider_piece(observations, p_s=p_s, p_indice=p_indice)
         actions[action]["defectueuses" if s else "bonnes"] += 1
-        if action == APPROFONDIR:
-            cout += COUT_CONTROLE
-        elif action == ACCEPTER and s == 1:
-            cout += COUT_DEFECTUEUSE_ACCEPTEE
-        elif action == ECARTER and s == 0:
-            cout += COUT_BONNE_ECARTEE
+        cout += cout_piece(action, s)
     return {"actions": actions, "cout_moyen": cout / len(pieces) if pieces else 0.0}
+
+
+def cout_piece(action: str, s: int) -> float:
+    """Coût d'une décision pour une pièce de vrai état s (unité : un contrôle)."""
+    if action == APPROFONDIR:
+        return COUT_CONTROLE
+    if action == ACCEPTER and s == 1:
+        return COUT_DEFECTUEUSE_ACCEPTEE
+    if action == ECARTER and s == 0:
+        return COUT_BONNE_ECARTEE
+    return 0.0
 
 
 def executer_demo(
