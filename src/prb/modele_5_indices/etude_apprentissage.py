@@ -91,7 +91,7 @@ def etudier() -> dict[tuple[int, int], dict]:
 
 
 def ecarts(tables: list[list[float]]) -> list[float]:
-    """Tous les écarts |appris − vrai|, pour toutes les populations et les 11 probabilités."""
+    """Tous les écarts ``|appris − vrai|``, pour toutes les populations et les 11 probabilités."""
     return [abs(appris - vrai) for table in tables for appris, vrai in zip(table, VRAIES)]
 
 

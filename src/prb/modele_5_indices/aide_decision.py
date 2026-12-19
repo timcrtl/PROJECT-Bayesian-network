@@ -2,13 +2,15 @@
 
 L'opérateur indique ce qu'il a relevé sur la pièce : pour chaque indice,
 oui, non ou inconnu (non mesuré). Le programme répond :
+
   - la probabilité de sous-extrusion P(S=1 | indices relevés) ;
   - l'action conseillée (accepter, approfondir le contrôle, écarter) ;
   - le poids de chaque indice relevé dans ce résultat ;
   - pour chaque indice non mesuré, ce que deviendrait la décision s'il était
     mesuré, afin de savoir quelle mesure faire en priorité.
 
-Utilisation :
+Utilisation ::
+
   uv run -m prb.modele_5_indices.aide_decision                    # questions une à une
   uv run -m prb.modele_5_indices.aide_decision --indices E=1,M=0  # réponse directe
   uv run -m prb.modele_5_indices.aide_decision --tables src/prb/modele_5_indices/population_3d/verite.csv
@@ -55,7 +57,8 @@ def analyser(
 ) -> dict:
     """Calcule tout ce qu'affiche le programme pour une pièce.
 
-    Renvoie un dictionnaire :
+    Renvoie un dictionnaire ::
+
       "p", "action" : probabilité de défaut et action conseillée ;
       "facteurs"    : {indice relevé: rapport de vraisemblance} ;
       "a_mesurer"   : liste, pour chaque indice inconnu, de

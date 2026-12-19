@@ -1,9 +1,11 @@
 """Partie commune aux deux aides à la décision du diamant.
 
 Les deux programmes ne diffèrent que par la façon d'obtenir une probabilité :
+
   - `aide_decision_comptage.py` apprend les tables par comptage sur des pièces,
     puis calcule exactement avec ces tables ;
   - `aide_decision_gibbs.py` estime chaque probabilité par une chaîne de Gibbs.
+
 Tout le reste (questions, analyse, règle de décision, affichage) est ici. Une
 méthode de calcul est une fonction `proba(requete, observations) -> float`.
 
@@ -46,7 +48,8 @@ def analyser(
 ) -> dict:
     """Calcule tout ce qu'affiche le programme pour une pièce.
 
-    Renvoie un dictionnaire :
+    Renvoie un dictionnaire ::
+
       "p", "action" : probabilité de défaut et action conseillée ;
       "detail"      : {variable inconnue: P(variable = oui | observations)} ;
       "a_mesurer"   : pour chaque variable inconnue, {"variable", "p_oui",

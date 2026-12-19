@@ -3,6 +3,7 @@
 Même chaîne que demo.py : apprendre les tables sur une population, puis
 contrôler une population indépendante. Chaque pièce de contrôle est jugée
 deux fois avec les mêmes tables apprises :
+
   - par le calcul exact (règle de Bayes), comme dans demo.py ;
   - par une chaîne de Gibbs propre à la pièce, pour plusieurs longueurs.
 
