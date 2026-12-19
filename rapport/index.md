@@ -15,9 +15,11 @@ parce qu'il est concret et assez petit pour tout calculer et tout vérifier.
 **Toutes les données et toutes les probabilités sont fictives.**
 
 :::{note}
-Version de travail. Chaque page donne pour l'instant son plan : les titres et
-une ou deux phrases par section. Le texte sera rédigé à partir de ce plan,
-discuté avec l'encadrant le 7 janvier 2027.
+Version de travail. Les pages de méthode (inférence, Gibbs, apprentissage,
+décision) et les sections « Dans le code » des modèles sont rédigées, avec les
+lignes de code qui font chaque calcul. Les autres pages ne donnent encore que
+leur plan ; elles seront rédigées avant la version préliminaire du 7 janvier
+2027.
 :::
 
 ```{toctree}
