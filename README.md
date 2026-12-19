@@ -1,5 +1,7 @@
 # Comprendre les réseaux bayésiens, illustrés par l’impression 3D · Understanding Bayesian networks, illustrated with 3D printing
 
+**Rapport en ligne · Online report :** https://timcrtl.github.io/PROJECT-Bayesian-network/
+
 ## Français
 
 ### But du projet
