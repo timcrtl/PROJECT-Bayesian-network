@@ -1,0 +1,47 @@
+# Construit le rapport Sphinx et le publie sur GitHub Pages
+# à chaque push sur main (ou à la demande, depuis l'onglet Actions).
+name: Rapport Sphinx
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Une seule publication à la fois ; la plus récente l'emporte.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Installer uv et les dépendances de la documentation
+        run: |
+          pip install uv
+          uv sync --group docs
+      - name: Construire le site
+        run: uv run --group docs sphinx-build -b html rapport rapport/_build/html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: rapport/_build/html
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4
