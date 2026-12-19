@@ -1,10 +1,12 @@
 # Planning prévisionnel du projet
 
-Mise à jour du 14 décembre 2026. Le projet porte sur le diagnostic de
+Mise à jour du 19 décembre 2026. Le projet porte sur le diagnostic de
 sous-extrusion et l’aide à la décision lors du contrôle de pièces imprimées en 3D.
-Calendrier fixé avec l'encadrant le 14 décembre : plan du rapport le
-7 janvier 2027, documentation envoyée vers la mi-janvier, version gelée la
-troisième semaine de janvier (date de travail : mercredi 20 janvier). Le symbole ✓ signale les travaux réalisés.
+Calendrier officiel annoncé par l'encadrant le 17 décembre (il remplace celui
+du 14 décembre) : version préliminaire du rapport le 7 janvier 2027, ses
+suggestions le 11 janvier, rendu final du rapport et des sources le 15 janvier,
+évaluations croisées du 18 au 22 janvier, notes entre le 25 et le 29 janvier.
+Le symbole ✓ signale les travaux réalisés.
 
 ```mermaid
 gantt
@@ -31,14 +33,15 @@ gantt
     section Structures pédagogiques (réunion du 14/12)
     ✓ Finir et tester le modèle à cinq indices         :done, cinq, 2026-12-14, 2026-12-15
     Structures en V, diamant et X et observations clés :structures, 2026-12-18, 2027-01-06
-    Réunion : plan du rapport                          :milestone, plan, 2027-01-07, 0d
 
-    section Rendu
-    Rédiger la documentation Sphinx                    :rapport, 2026-12-21, 2027-01-13
-    Documentation envoyée à l'encadrant                :milestone, envoi, 2027-01-13, 0d
-    Corrections après son retour                       :corrections, 2027-01-14, 2027-01-19
-    Version finale gelée et distribuée                 :milestone, crit, rendu, 2027-01-20, 0d
-    Relectures croisées et notes                       :relectures, 2027-01-20, 2027-01-31
+    section Rendu (calendrier du 17/12)
+    Rédiger la documentation Sphinx                    :rapport, 2026-12-21, 2027-01-07
+    Version préliminaire du rapport                    :milestone, crit, prelim, 2027-01-07, 0d
+    Suggestions de l'encadrant                         :milestone, retour, 2027-01-11, 0d
+    Corrections après son retour                       :corrections, 2027-01-11, 2027-01-15
+    Rendu final du rapport et des sources              :milestone, crit, rendu, 2027-01-15, 0d
+    Évaluation croisée de trois rapports               :relectures, 2027-01-18, 2027-01-22
+    Notes du PRI et du mini-projet                     :notes, 2027-01-25, 2027-01-29
 ```
 
 Le [graphe](../../src/prb/modele_5_indices/README.md) décrit le diagnostic et les trois actions possibles.
